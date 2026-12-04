@@ -1,0 +1,727 @@
+#!/usr/bin/env python3
+"""GPU Launcher: run a program on the GPU you pick.
+
+Sets the per-API environment variables (Vulkan, OpenGL/EGL, CUDA, DXVK) that
+steer one process onto one GPU, launches it, and can save the choice as a
+profile or as an entry in the application menu.
+"""
+
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import threading
+from dataclasses import dataclass
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk  # noqa: E402
+
+APP_ID = "local.GpuLauncher"
+CONFIG_DIR = Path(GLib.get_user_config_dir()) / "gpu-launcher"
+PROFILES_FILE = CONFIG_DIR / "profiles.json"
+APPS_DIR = Path(GLib.get_user_data_dir()) / "applications"
+SHORTCUT_PREFIX = "gpu-launcher-"
+
+VENDOR_NAMES = {"1002": "AMD", "8086": "Intel", "10de": "NVIDIA"}
+API_KEYS = ("vulkan", "opengl", "cuda", "dxvk")
+FIELD_CODES = re.compile(r"\s*(?<!%)%[fFuUdDnNickvm]")
+
+
+# --------------------------------------------------------------------------- GPUs
+
+
+@dataclass
+class Gpu:
+    slot: str  # 0000:11:00.0
+    vendor: str  # 1002
+    device: str  # 13c0
+    name: str  # AMD Radeon 610M
+    integrated: bool
+    vk_name: str | None = None  # Vulkan deviceName, for DXVK's filter
+
+    @property
+    def nvidia(self) -> bool:
+        return self.vendor == "10de"
+
+    @property
+    def label(self) -> str:
+        kind = "integrated" if self.integrated else "discrete"
+        return f"{self.name} ({kind})"
+
+
+def _read(path: Path) -> str:
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return ""
+
+
+def _lspci_name(slot: str, vendor: str, device: str) -> str:
+    fallback = f"{VENDOR_NAMES.get(vendor, vendor)} GPU {device}"
+    try:
+        out = subprocess.run(
+            ["lspci", "-mm", "-s", slot], capture_output=True, text=True, timeout=5
+        ).stdout
+        fields = shlex.split(out)
+        model = fields[3]
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return fallback
+    bracket = re.search(r"\[([^\]]+)\]", model)
+    return f"{VENDOR_NAMES.get(vendor, '')} {bracket.group(1) if bracket else model}".strip()
+
+
+def _is_integrated(dev: Path, vendor: str) -> bool:
+    if vendor == "8086":
+        return dev.name.startswith("0000:00:")  # Arc cards sit on a bridge
+    if vendor == "1002":
+        vram = _read(dev / "mem_info_vram_total")
+        return vram.isdigit() and int(vram) < 4 << 30  # APUs carve out little VRAM
+    return False
+
+
+def _vulkan_names() -> dict[tuple[str, str], str]:
+    """Map (vendor, device) to Vulkan deviceName, via vulkaninfo."""
+    if not shutil.which("vulkaninfo"):
+        return {}
+    try:
+        out = subprocess.run(
+            ["vulkaninfo", "--summary"], capture_output=True, text=True, timeout=10
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    names, cur = {}, {}
+    for line in out.splitlines():
+        m = re.match(r"\s*(vendorID|deviceID|deviceName)\s*=\s*(.+)", line)
+        if not m:
+            continue
+        key, val = m.groups()
+        cur[key] = val.strip()
+        if {"vendorID", "deviceID", "deviceName"} <= cur.keys():
+            vid = cur["vendorID"].lower().removeprefix("0x").zfill(4)
+            did = cur["deviceID"].lower().removeprefix("0x").zfill(4)
+            names[(vid, did)] = cur["deviceName"]
+            cur = {}
+    return names
+
+
+def detect_gpus() -> list[Gpu]:
+    gpus = []
+    for dev in sorted(Path("/sys/bus/pci/devices").iterdir()):
+        if not _read(dev / "class").startswith("0x03"):
+            continue
+        vendor = _read(dev / "vendor").removeprefix("0x")
+        device = _read(dev / "device").removeprefix("0x")
+        gpus.append(
+            Gpu(dev.name, vendor, device, _lspci_name(dev.name, vendor, device),
+                _is_integrated(dev, vendor))
+        )
+    vk = _vulkan_names()
+    for g in gpus:
+        g.vk_name = vk.get((g.vendor, g.device))
+    return gpus
+
+
+# ---------------------------------------------------------------- environment
+
+
+def _first(pattern: str, *dirs: str) -> str | None:
+    for d in dirs:
+        hits = sorted(Path(d).glob(pattern))
+        if hits:
+            return str(hits[0])
+    return None
+
+
+EGL_DIRS = ("/usr/share/glvnd/egl_vendor.d", "/etc/glvnd/egl_vendor.d")
+ICD_DIRS = ("/usr/share/vulkan/icd.d", "/etc/vulkan/icd.d")
+ICD_GLOBS = {"1002": "*radeon*", "8086": "*intel*", "10de": "*nvidia*"}
+
+
+def build_env(gpu: Gpu | None, gpus: list[Gpu], apis: dict, flatpak: bool) -> dict:
+    """Environment variables that put one process on `gpu`."""
+    env: dict[str, str] = {}
+    if gpu is None:
+        return env
+    others = [g for g in gpus if g is not gpu]
+    # VK_LOADER_DRIVERS_SELECT only separates GPUs that use different drivers.
+    icd_glob = ICD_GLOBS.get(gpu.vendor)
+    driver_unique = icd_glob and not any(o.vendor == gpu.vendor for o in others)
+    if icd_glob and not flatpak and not _first(icd_glob + ".json", *ICD_DIRS):
+        icd_glob = None
+
+    if gpu.nvidia:
+        if apis["opengl"]:
+            env["__NV_PRIME_RENDER_OFFLOAD"] = "1"
+            env["__GLX_VENDOR_LIBRARY_NAME"] = "nvidia"
+            egl = _first("*nvidia*.json", *EGL_DIRS)
+            if egl and not flatpak:
+                env["__EGL_VENDOR_LIBRARY_FILENAMES"] = egl
+        if apis["vulkan"]:
+            env["__VK_LAYER_NV_optimus"] = "NVIDIA_only"
+            if icd_glob and driver_unique:
+                env["VK_LOADER_DRIVERS_SELECT"] = icd_glob
+    else:
+        if apis["opengl"]:
+            env["DRI_PRIME"] = "pci-" + re.sub(r"[:.]", "_", gpu.slot)
+            env["__GLX_VENDOR_LIBRARY_NAME"] = "mesa"
+            egl = _first("*mesa*.json", *EGL_DIRS)
+            if egl and not flatpak:
+                env["__EGL_VENDOR_LIBRARY_FILENAMES"] = egl
+        if apis["vulkan"]:
+            env["MESA_VK_DEVICE_SELECT"] = f"{gpu.vendor}:{gpu.device}"
+            env["MESA_VK_DEVICE_SELECT_FORCE_DEFAULT_DEVICE"] = "1"
+            if icd_glob and driver_unique:
+                env["VK_LOADER_DRIVERS_SELECT"] = icd_glob
+        if apis["cuda"] and any(o.nvidia for o in others):
+            env["CUDA_VISIBLE_DEVICES"] = ""
+    if apis["dxvk"]:
+        env["DXVK_FILTER_DEVICE_NAME"] = gpu.vk_name or gpu.name.split(" ", 1)[-1]
+    return env
+
+
+def parse_command(command: str) -> list[str]:
+    return shlex.split(FIELD_CODES.sub("", command))
+
+
+def is_flatpak(argv: list[str]) -> bool:
+    return bool(argv) and os.path.basename(argv[0]) == "flatpak" and "run" in argv
+
+
+def final_argv(argv: list[str], env: dict) -> tuple[list[str], dict]:
+    """Flatpak drops the host environment, so pass it with --env instead."""
+    if is_flatpak(argv):
+        i = argv.index("run") + 1
+        return argv[:i] + [f"--env={k}={v}" for k, v in env.items()] + argv[i:], {}
+    return argv, env
+
+
+def shell_command(argv: list[str], env: dict) -> str:
+    argv, env = final_argv(argv, env)
+    prefix = ["env"] + [f"{k}={v}" for k, v in env.items()] if env else []
+    return shlex.join(prefix + argv)
+
+
+def steam_options(env: dict) -> str:
+    return " ".join(f"{k}={shlex.quote(v)}" for k, v in env.items()) + " %command%"
+
+
+def _desktop_quote(arg: str) -> str:
+    if re.fullmatch(r"%[fFuUick]", arg):  # keep file/URL placeholders working
+        return arg
+    if arg and not re.search(r"[\s\"'\\><~|&;$*?#()`%]", arg):
+        return arg
+    quoted = '"' + re.sub(r'(["`$\\])', r"\\\1", arg) + '"'
+    return quoted.replace("\\", "\\\\").replace("%", "%%")
+
+
+def desktop_exec(argv: list[str], env: dict) -> str:
+    argv, env = final_argv(argv, env)
+    prefix = ["env"] + [f"{k}={v}" for k, v in env.items()] if env else []
+    return " ".join(_desktop_quote(a) for a in prefix + argv)
+
+
+def slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "program"
+
+
+# ------------------------------------------------------------------ profiles
+
+
+def load_profiles() -> list[dict]:
+    try:
+        data = json.loads(PROFILES_FILE.read_text())
+        return [p for p in data if isinstance(p, dict) and p.get("command")]
+    except (OSError, ValueError):
+        return []
+
+
+def save_profiles(profiles: list[dict]) -> None:
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = PROFILES_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(profiles, indent=2))
+    tmp.replace(PROFILES_FILE)
+
+
+# ------------------------------------------------------------------------ UI
+
+
+def copy_text(widget: Gtk.Widget, text: str) -> None:
+    value = GObject.Value()
+    value.init(str)
+    value.set_string(text)
+    widget.get_clipboard().set_content(Gdk.ContentProvider.new_for_value(value))
+
+
+class AppPicker(Adw.Dialog):
+    """Searchable list of installed applications."""
+
+    def __init__(self, on_pick):
+        super().__init__(title="Choose an application", content_width=440,
+                         content_height=560)
+        self.on_pick = on_pick
+        self.search = Gtk.SearchEntry(placeholder_text="Search applications",
+                                      margin_start=12, margin_end=12,
+                                      margin_top=6, margin_bottom=6)
+        self.search.connect("search-changed", lambda *_: self.listbox.invalidate_filter())
+        self.search.connect("activate", self._activate_first)
+
+        self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        self.listbox.add_css_class("navigation-sidebar")
+        self.listbox.set_filter_func(self._filter)
+        self.listbox.connect("row-activated", self._activated)
+        apps = [a for a in Gio.AppInfo.get_all() if a.should_show() and a.get_commandline()]
+        for app in sorted(apps, key=lambda a: a.get_display_name().lower()):
+            row = Gtk.ListBoxRow()
+            row.app = app
+            box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6)
+            icon = app.get_icon()
+            img = Gtk.Image.new_from_gicon(icon) if icon else Gtk.Image(
+                icon_name="application-x-executable")
+            img.set_pixel_size(32)
+            box.append(img)
+            box.append(Gtk.Label(label=app.get_display_name(), xalign=0))
+            row.set_child(box)
+            self.listbox.append(row)
+
+        scroller = Gtk.ScrolledWindow(vexpand=True, child=self.listbox)
+        view = Adw.ToolbarView()
+        view.add_top_bar(Adw.HeaderBar())
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.append(self.search)
+        content.append(scroller)
+        view.set_content(content)
+        self.set_child(view)
+        self.set_focus(self.search)
+
+    def _filter(self, row):
+        q = self.search.get_text().strip().lower()
+        if not q:
+            return True
+        app = row.app
+        hay = " ".join(filter(None, (app.get_display_name(), app.get_id(),
+                                     app.get_description()))).lower()
+        return all(word in hay for word in q.split())
+
+    def _activate_first(self, *_):
+        i = 0
+        while (row := self.listbox.get_row_at_index(i)) is not None:
+            if row.get_child_visible() and self._filter(row):
+                self._activated(self.listbox, row)
+                return
+            i += 1
+
+    def _activated(self, _lb, row):
+        self.close()
+        self.on_pick(row.app)
+
+
+class LauncherWindow(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="GPU Launcher",
+                         default_width=720, default_height=860)
+        self.gpus = detect_gpus()
+        self.profiles = load_profiles()
+        self.icon = ""  # icon of the picked application, for shortcuts
+        self.profile_rows: list[Gtk.Widget] = []
+
+        self.toasts = Adw.ToastOverlay()
+        view = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        view.add_top_bar(header)
+        self.toasts.set_child(view)
+        self.set_content(self.toasts)
+
+        page = Adw.PreferencesPage()
+        view.set_content(page)
+
+        # --- program
+        prog = Adw.PreferencesGroup(
+            title="Program",
+            description="Pick an installed app, browse for a file, or type a command.")
+        self.name_row = Adw.EntryRow(title="Name")
+        self.cmd_row = Adw.EntryRow(title="Command")
+        pick_btn = Gtk.Button(icon_name="view-app-grid-symbolic",
+                              tooltip_text="Choose an installed application",
+                              valign=Gtk.Align.CENTER)
+        pick_btn.add_css_class("flat")
+        pick_btn.connect("clicked", self._pick_app)
+        file_btn = Gtk.Button(icon_name="document-open-symbolic",
+                              tooltip_text="Browse for a program",
+                              valign=Gtk.Align.CENTER)
+        file_btn.add_css_class("flat")
+        file_btn.connect("clicked", self._pick_file)
+        self.cmd_row.add_suffix(pick_btn)
+        self.cmd_row.add_suffix(file_btn)
+        self.cmd_row.connect("changed", lambda *_: self._refresh())
+        self.cmd_row.connect("entry-activated", lambda *_: self._launch())
+        prog.add(self.name_row)
+        prog.add(self.cmd_row)
+        page.add(prog)
+
+        # --- GPU
+        gpu_group = Adw.PreferencesGroup(title="Run on")
+        labels = ["System default (no changes)"] + [g.label for g in self.gpus]
+        self.gpu_row = Adw.ComboRow(title="GPU", model=Gtk.StringList.new(labels))
+        default = next((i + 1 for i, g in enumerate(self.gpus)
+                        if g.integrated and not g.nvidia), 0)
+        self.gpu_row.set_selected(default)
+        self.gpu_row.connect("notify::selected", lambda *_: self._refresh())
+        gpu_group.add(self.gpu_row)
+        page.add(gpu_group)
+
+        # --- APIs
+        api_group = Adw.PreferencesGroup(
+            title="Apply to",
+            description="Each graphics API picks its GPU separately. "
+                        "Leave them all on unless something misbehaves.")
+        self.api_rows = {
+            "vulkan": Adw.SwitchRow(title="Vulkan",
+                                    subtitle="Games, mpv, most modern apps"),
+            "opengl": Adw.SwitchRow(title="OpenGL / EGL",
+                                    subtitle="Older games, browsers, Electron apps"),
+            "cuda": Adw.SwitchRow(title="Hide NVIDIA from CUDA",
+                                  subtitle="Stops CUDA, NVENC and TensorRT from using the dGPU"),
+            "dxvk": Adw.SwitchRow(title="DXVK (Wine / Proton)",
+                                  subtitle="Direct3D games through Wine"),
+        }
+        for row in self.api_rows.values():
+            row.set_active(True)
+            row.connect("notify::active", lambda *_: self._refresh())
+            api_group.add(row)
+        page.add(api_group)
+
+        # --- environment preview
+        env_group = Adw.PreferencesGroup(title="Environment")
+        copy_menu = Gio.Menu()
+        copy_menu.append("Copy shell command", "win.copy-shell")
+        copy_menu.append("Copy Steam launch options", "win.copy-steam")
+        copy_btn = Gtk.MenuButton(icon_name="edit-copy-symbolic", menu_model=copy_menu,
+                                  tooltip_text="Copy", valign=Gtk.Align.CENTER)
+        copy_btn.add_css_class("flat")
+        env_group.set_header_suffix(copy_btn)
+        self.env_label = Gtk.Label(xalign=0, selectable=True, wrap=True,
+                                   wrap_mode=2, margin_top=12, margin_bottom=12,
+                                   margin_start=12, margin_end=12)
+        self.env_label.add_css_class("monospace")
+        frame = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        frame.add_css_class("boxed-list")
+        frame.append(self.env_label)
+        env_group.add(frame)
+        page.add(env_group)
+
+        # --- saved profiles
+        self.saved_group = Adw.PreferencesGroup(title="Saved")
+        page.add(self.saved_group)
+
+        # --- bottom bar
+        bar = Gtk.Box(spacing=6, margin_top=6, margin_bottom=6,
+                      margin_start=12, margin_end=12)
+        test_btn = Gtk.Button(label="Test",
+                              tooltip_text="Show which GPU Vulkan and OpenGL would use")
+        test_btn.connect("clicked", self._test)
+        save_btn = Gtk.Button(label="Save", tooltip_text="Save to the list below")
+        save_btn.connect("clicked", lambda *_: self._save())
+        menu_btn = Gtk.Button(label="Add to app menu",
+                              tooltip_text="Create a launcher in your application menu")
+        menu_btn.connect("clicked", lambda *_: self._add_shortcut(self._current()))
+        launch_btn = Gtk.Button(label="Launch", hexpand=True, halign=Gtk.Align.END)
+        launch_btn.add_css_class("suggested-action")
+        launch_btn.connect("clicked", lambda *_: self._launch())
+        for b in (test_btn, save_btn, menu_btn, launch_btn):
+            bar.append(b)
+        view.add_bottom_bar(bar)
+
+        for name, cb in (("copy-shell", self._copy_shell), ("copy-steam", self._copy_steam)):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", cb)
+            self.add_action(action)
+
+        self._rebuild_saved()
+        self._refresh()
+
+    # ----- state
+
+    def _gpu_for(self, slot: str | None) -> Gpu | None:
+        return next((g for g in self.gpus if g.slot == slot), None)
+
+    def _current(self) -> dict:
+        sel = self.gpu_row.get_selected()
+        gpu = self.gpus[sel - 1] if 0 < sel <= len(self.gpus) else None
+        return {
+            "name": self.name_row.get_text().strip(),
+            "command": self.cmd_row.get_text().strip(),
+            "gpu": gpu.slot if gpu else None,
+            "apis": {k: r.get_active() for k, r in self.api_rows.items()},
+            "icon": self.icon,
+        }
+
+    def _load(self, profile: dict) -> None:
+        self.name_row.set_text(profile.get("name", ""))
+        self.cmd_row.set_text(profile.get("command", ""))
+        self.icon = profile.get("icon", "")
+        idx = next((i + 1 for i, g in enumerate(self.gpus)
+                    if g.slot == profile.get("gpu")), 0)
+        self.gpu_row.set_selected(idx)
+        for k, row in self.api_rows.items():
+            row.set_active(profile.get("apis", {}).get(k, True))
+
+    def _resolve(self, profile: dict) -> tuple[list[str], dict]:
+        """argv and env for a profile; raises ValueError on a bad command."""
+        argv = parse_command(profile["command"])
+        if not argv:
+            raise ValueError("Enter a command first")
+        apis = {k: profile.get("apis", {}).get(k, True) for k in API_KEYS}
+        env = build_env(self._gpu_for(profile.get("gpu")), self.gpus, apis,
+                        is_flatpak(argv))
+        return argv, env
+
+    def _refresh(self) -> None:
+        p = self._current()
+        gpu = self._gpu_for(p["gpu"])
+        self.api_rows["cuda"].set_visible(
+            gpu is not None and not gpu.nvidia and any(g.nvidia for g in self.gpus))
+        try:
+            argv = parse_command(p["command"])
+        except ValueError:
+            argv = []
+        env = build_env(gpu, self.gpus, p["apis"], is_flatpak(argv))
+        lines = [f"{k}={shlex.quote(v)}" for k, v in env.items()]
+        if is_flatpak(argv):
+            lines.append("(passed to Flatpak with --env)")
+        self.env_label.set_text("\n".join(lines) or "No variables: the program picks its own GPU.")
+
+    def _toast(self, text: str) -> None:
+        self.toasts.add_toast(Adw.Toast(title=text, timeout=3))
+
+    # ----- program pickers
+
+    def _pick_app(self, *_):
+        def picked(app: Gio.AppInfo):
+            self.icon = app.get_icon().to_string() if app.get_icon() else ""
+            self.name_row.set_text(app.get_display_name())
+            # keeps %U etc. for menu shortcuts; stripped when launching from here
+            self.cmd_row.set_text(app.get_commandline().strip())
+        AppPicker(picked).present(self)
+
+    def _pick_file(self, *_):
+        dialog = Gtk.FileDialog(title="Choose a program")
+
+        def done(d, res):
+            try:
+                f = d.open_finish(res)
+            except GLib.Error:
+                return
+            path = f.get_path()
+            self.icon = ""
+            self.cmd_row.set_text(shlex.quote(path))
+            if not self.name_row.get_text().strip():
+                self.name_row.set_text(Path(path).stem)
+        dialog.open(self, None, done)
+
+    # ----- actions
+
+    def _launch(self, profile: dict | None = None) -> None:
+        profile = profile or self._current()
+        try:
+            argv, env = self._resolve(profile)
+        except ValueError as e:
+            self._toast(str(e))
+            return
+        argv, env = final_argv(argv, env)
+        if not shutil.which(argv[0]):
+            self._toast(f"Can't find {argv[0]}")
+            return
+        try:
+            # setsid -f detaches it, so it outlives this window
+            subprocess.run(["setsid", "-f", *argv], env={**os.environ, **env},
+                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, check=True)
+        except (OSError, subprocess.CalledProcessError) as e:
+            self._toast(f"Launch failed: {e}")
+            return
+        gpu = self._gpu_for(profile.get("gpu"))
+        name = profile.get("name") or Path(argv[0]).name
+        self._toast(f"Started {name} on {gpu.name if gpu else 'the default GPU'}")
+
+    def _save(self) -> None:
+        p = self._current()
+        if not p["command"]:
+            self._toast("Enter a command first")
+            return
+        if not p["name"]:
+            p["name"] = Path(parse_command(p["command"])[0]).name
+            self.name_row.set_text(p["name"])
+        self.profiles = [q for q in self.profiles if q.get("name") != p["name"]] + [p]
+        self.profiles.sort(key=lambda q: q.get("name", "").lower())
+        save_profiles(self.profiles)
+        self._rebuild_saved()
+        self._toast(f"Saved {p['name']}")
+
+    def _delete(self, profile: dict) -> None:
+        self.profiles = [q for q in self.profiles if q is not profile]
+        save_profiles(self.profiles)
+        self._rebuild_saved()
+
+    def _add_shortcut(self, profile: dict) -> None:
+        try:
+            argv, env = self._resolve(profile)
+        except ValueError as e:
+            self._toast(str(e))
+            return
+        gpu = self._gpu_for(profile.get("gpu"))
+        name = profile.get("name") or Path(argv[0]).name
+        title = f"{name} ({gpu.name})" if gpu else name
+        lines = [
+            "[Desktop Entry]",
+            "Type=Application",
+            f"Name={title}",
+            f"Comment=Runs {name} on {gpu.name if gpu else 'the default GPU'}",
+            f"Exec={desktop_exec(shlex.split(profile['command']), env)}",
+            f"Icon={profile.get('icon') or 'application-x-executable'}",
+            "Categories=Utility;",
+            "X-GpuLauncher=true",
+        ]
+        APPS_DIR.mkdir(parents=True, exist_ok=True)
+        path = APPS_DIR / f"{SHORTCUT_PREFIX}{slugify(title)}.desktop"
+        path.write_text("\n".join(lines) + "\n")
+        path.chmod(0o755)
+        self._toast(f"Added “{title}” to the app menu")
+
+    def _copy_shell(self, *_):
+        try:
+            argv, env = self._resolve(self._current())
+        except ValueError as e:
+            self._toast(str(e))
+            return
+        copy_text(self, shell_command(argv, env))
+        self._toast("Copied shell command")
+
+    def _copy_steam(self, *_):
+        p = self._current()
+        env = build_env(self._gpu_for(p["gpu"]), self.gpus, p["apis"], False)
+        copy_text(self, steam_options(env))
+        self._toast("Copied. Paste it into a game's Properties → Launch Options")
+
+    def _test(self, *_):
+        p = self._current()
+        env = build_env(self._gpu_for(p["gpu"]), self.gpus, p["apis"], False)
+        self._toast("Testing…")
+
+        def work():
+            full = {**os.environ, **env}
+            report = []
+            for title, cmd, pattern in (
+                ("Vulkan", ["vulkaninfo", "--summary"], r"deviceName\s*=\s*(.+)"),
+                ("OpenGL", ["eglinfo", "-B"], r"OpenGL (?:core profile )?renderer(?: string)?:\s*(.+)"),
+            ):
+                if not shutil.which(cmd[0]):
+                    report.append(f"{title}: {cmd[0]} is not installed")
+                    continue
+                try:
+                    out = subprocess.run(cmd, env=full, capture_output=True, text=True,
+                                         timeout=20).stdout
+                except (OSError, subprocess.SubprocessError) as e:
+                    report.append(f"{title}: {e}")
+                    continue
+                found = list(dict.fromkeys(m.strip() for m in re.findall(pattern, out)))
+                # eglinfo always lists its software-rendering platform too
+                found = [f for f in found if "llvmpipe" not in f] or found
+                report.append(f"{title}: " + (", ".join(found) or "no device found"))
+            GLib.idle_add(self._show_test, "\n\n".join(report))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _show_test(self, text: str) -> bool:
+        dialog = Adw.AlertDialog(heading="GPUs this program would see", body=text)
+        dialog.add_response("ok", "OK")
+        dialog.present(self)
+        return False
+
+    # ----- saved list
+
+    def _rebuild_saved(self) -> None:
+        for row in self.profile_rows:
+            self.saved_group.remove(row)
+        self.profile_rows = []
+        if not self.profiles:
+            row = Adw.ActionRow(title="Nothing saved yet",
+                                subtitle="Press Save to keep a program and its GPU here.")
+            row.add_css_class("dim-label")
+            self.saved_group.add(row)
+            self.profile_rows.append(row)
+            return
+        for profile in self.profiles:
+            gpu = self._gpu_for(profile.get("gpu"))
+            row = Adw.ActionRow(title=GLib.markup_escape_text(profile.get("name", "")),
+                                subtitle=gpu.name if gpu else "System default",
+                                activatable=True)
+            row.set_tooltip_text(profile["command"])
+            if profile.get("icon"):
+                try:
+                    icon = Gio.Icon.new_for_string(profile["icon"])
+                    img = Gtk.Image.new_from_gicon(icon)
+                    img.set_pixel_size(32)
+                    row.add_prefix(img)
+                except GLib.Error:
+                    pass
+            row.connect("activated", lambda _r, p=profile: self._load(p))
+
+            menu_btn = Gtk.MenuButton(icon_name="view-more-symbolic",
+                                      valign=Gtk.Align.CENTER)
+            menu_btn.add_css_class("flat")
+            pop = Gtk.Popover()
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            for label, cb in (("Edit", self._load), ("Add to app menu", self._add_shortcut),
+                              ("Delete", self._delete)):
+                b = Gtk.Button(label=label)
+                b.add_css_class("flat")
+                b.connect("clicked", lambda _b, cb=cb, p=profile, pop=pop:
+                          (pop.popdown(), cb(p)))
+                box.append(b)
+            pop.set_child(box)
+            menu_btn.set_popover(pop)
+
+            play = Gtk.Button(icon_name="media-playback-start-symbolic",
+                              tooltip_text="Launch", valign=Gtk.Align.CENTER)
+            play.add_css_class("flat")
+            play.connect("clicked", lambda _b, p=profile: self._launch(p))
+            row.add_suffix(play)
+            row.add_suffix(menu_btn)
+            self.saved_group.add(row)
+            self.profile_rows.append(row)
+
+
+class LauncherApp(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID)
+
+    def do_activate(self):
+        win = self.props.active_window or LauncherWindow(self)
+        win.present()
+
+
+def run_profile(name: str) -> int:
+    """`gpu-launcher --run NAME` launches a saved profile without the window."""
+    profile = next((p for p in load_profiles() if p.get("name") == name), None)
+    if profile is None:
+        print(f"No saved profile named {name!r}", file=sys.stderr)
+        return 1
+    gpus = detect_gpus()
+    argv = parse_command(profile["command"])
+    gpu = next((g for g in gpus if g.slot == profile.get("gpu")), None)
+    apis = {k: profile.get("apis", {}).get(k, True) for k in API_KEYS}
+    argv, env = final_argv(argv, build_env(gpu, gpus, apis, is_flatpak(argv)))
+    os.execvpe(argv[0], argv, {**os.environ, **env})
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--run":
+        sys.exit(run_profile(sys.argv[2]))
+    sys.exit(LauncherApp().run(sys.argv[:1]))
