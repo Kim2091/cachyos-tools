@@ -1,0 +1,22 @@
+# Maintainer: Kim2091 <https://github.com/Kim2091>
+pkgname=gpu-launcher
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Run a program on the GPU you choose, e.g. the integrated GPU instead of the dedicated one (GTK 4 / libadwaita)"
+arch=('any')
+url="https://github.com/Kim2091/cachyos-tools"
+license=('MIT')
+depends=('python' 'python-gobject' 'gtk4' 'libadwaita>=1:1.5')
+optdepends=('pciutils: better GPU names'
+            'vulkan-tools: the Test button and DXVK device names'
+            'mesa-utils: the Test button (OpenGL/EGL)')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz")
+sha256sums=('ac9ede2b34dddbb4c95ca1cad1e6f1e52a78cbf2b49f798998a95f28dc0fc6c8')
+
+package() {
+    cd "cachyos-tools-$pkgname-$pkgver"
+    install -Dm755 gpu-launcher/gpu-launcher "$pkgdir/usr/bin/gpu-launcher"
+    install -Dm644 gpu-launcher/local.GpuLauncher.desktop "$pkgdir/usr/share/applications/local.GpuLauncher.desktop"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 gpu-launcher/README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

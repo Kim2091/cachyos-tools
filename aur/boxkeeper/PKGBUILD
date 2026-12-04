@@ -1,0 +1,22 @@
+# Maintainer: Kim2091 <https://github.com/Kim2091>
+pkgname=boxkeeper
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Keep programs in separate, fully deletable Distrobox containers, with an optional per-box VPN (GTK 4 / libadwaita)"
+arch=('any')
+url="https://github.com/Kim2091/cachyos-tools"
+license=('MIT')
+depends=('python' 'python-gobject' 'gtk4' 'libadwaita>=1:1.6' 'distrobox' 'podman')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz")
+sha256sums=('aac0b6ae6a81ef2fb8ebaa9ad424ae817bd2d2e93f20cf25965684b7b5024950')
+
+package() {
+    cd "cachyos-tools-$pkgname-$pkgver/boxkeeper"
+    install -Dm755 boxkeeper.py "$pkgdir/usr/bin/boxkeeper"
+    install -Dm644 io.boxkeeper.Boxkeeper.desktop "$pkgdir/usr/share/applications/io.boxkeeper.Boxkeeper.desktop"
+    install -Dm644 io.boxkeeper.Boxkeeper.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.boxkeeper.Boxkeeper.svg"
+    # boxvpn is copied into a box by hand (see the README), not run on the host.
+    install -Dm755 boxvpn "$pkgdir/usr/share/boxkeeper/boxvpn"
+    install -Dm644 ../LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

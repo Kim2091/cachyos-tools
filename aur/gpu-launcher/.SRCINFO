@@ -1,0 +1,18 @@
+pkgbase = gpu-launcher
+	pkgdesc = Run a program on the GPU you choose, e.g. the integrated GPU instead of the dedicated one (GTK 4 / libadwaita)
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://github.com/Kim2091/cachyos-tools
+	arch = any
+	license = MIT
+	depends = python
+	depends = python-gobject
+	depends = gtk4
+	depends = libadwaita>=1:1.5
+	optdepends = pciutils: better GPU names
+	optdepends = vulkan-tools: the Test button and DXVK device names
+	optdepends = mesa-utils: the Test button (OpenGL/EGL)
+	source = gpu-launcher-1.0.0.tar.gz::https://github.com/Kim2091/cachyos-tools/archive/refs/tags/gpu-launcher-1.0.0.tar.gz
+	sha256sums = ac9ede2b34dddbb4c95ca1cad1e6f1e52a78cbf2b49f798998a95f28dc0fc6c8
+
+pkgname = gpu-launcher

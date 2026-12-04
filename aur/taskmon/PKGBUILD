@@ -1,0 +1,21 @@
+# Maintainer: Kim2091 <https://github.com/Kim2091>
+pkgname=taskmon
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A Windows Task Manager-style system monitor (GTK 4 / libadwaita)"
+arch=('any')
+url="https://github.com/Kim2091/cachyos-tools"
+license=('MIT')
+depends=('python' 'python-gobject' 'python-psutil' 'gtk4' 'libadwaita>=1:1.4')
+optdepends=('nvidia-utils: NVIDIA GPU usage and memory'
+            'pciutils: GPU names'
+            'polkit: ending processes owned by other users')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz")
+sha256sums=('ee8e7ef264e057b2e40ddc9f32f4fbcc6410d684ab3f6ea956c3ee2cbcba45f3')
+
+package() {
+    cd "cachyos-tools-$pkgname-$pkgver"
+    make -C taskmon install PREFIX=/usr DESTDIR="$pkgdir"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 taskmon/README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
