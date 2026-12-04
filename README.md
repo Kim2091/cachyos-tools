@@ -26,6 +26,14 @@ Each tool's README lists anything else it needs (Task Monitor needs
 
 ## Install
 
+From the AUR, with any AUR helper:
+
+```sh
+paru -S taskmon gpu-launcher boxkeeper
+```
+
+Or from this repo:
+
 ```sh
 git clone https://github.com/Kim2091/cachyos-tools
 cd cachyos-tools

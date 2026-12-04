@@ -63,8 +63,13 @@ kernels). Run `sudo modprobe wireguard` once, or reboot after a kernel update.
 2. Copy `boxvpn` into it, from Boxkeeper's terminal for that box:
 
    ```sh
-   sudo install -m755 /path/to/boxvpn /usr/local/bin/boxvpn
+   # installed from the AUR:
+   sudo install -m755 /run/host/usr/share/boxkeeper/boxvpn /usr/local/bin/boxvpn
+   # installed with ./install.sh:
+   sudo install -m755 /run/host/home/$USER/.local/share/boxkeeper/boxvpn /usr/local/bin/boxvpn
    ```
+
+   (Inside a box, your computer's own files are under `/run/host`.)
 3. Stop that box, then make the VPN box from it, with its own network and
    `boxvpn` running at every start:
 
