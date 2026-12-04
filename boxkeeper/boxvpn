@@ -1,0 +1,233 @@
+#!/bin/bash
+# boxvpn: a WireGuard VPN for one distrobox box that has its own network
+# (created with --unshare-netns). Runs as root inside the box.
+#
+# Kill switch by design: "lockdown" removes the box's direct route to the
+# internet, so traffic can only leave through the tunnel. With the VPN off,
+# the box is offline. Your computer's own network is never touched.
+#
+#   boxvpn boot          lockdown, then connect if autoconnect is on (init hook)
+#   boxvpn up [server]   connect (default: the last server used)
+#   boxvpn down          disconnect (the box stays offline)
+#   boxvpn status        key=value lines for Boxkeeper
+#   boxvpn autoconnect on|off
+#
+# Server configs are Proton (or any) WireGuard .conf files in
+# <box home>/.config/boxvpn/<server>.conf
+set -euo pipefail
+# Note: with pipefail, never end a pipe in something that stops reading early
+# (head, grep -q): the writer gets SIGPIPE and the whole pipe "fails".
+
+IFACE=wg0
+STATE=/run/boxvpn
+USER_HOME=$(awk -F: '$3>=1000 && $3<60000 {print $6; exit}' /etc/passwd)
+DIR=${BOXVPN_DIR:-$USER_HOME/.config/boxvpn}
+
+die() { echo "boxvpn: $*" >&2; exit 1; }
+# Files written into the user's folder must stay owned by the user.
+own() { chown --reference="$DIR" "$@" 2>/dev/null || true; }
+
+[ "$(id -u)" = 0 ] || die "run me as root (sudo boxvpn ...)"
+mkdir -p "$STATE"
+
+# Read a key from one section of a WireGuard config, comma lists flattened.
+conf_get() { # file section key
+    awk -v sec="[$2]" -v key="$3" '
+        /^\s*\[/ { insec = (index(tolower($0), tolower(sec)) > 0) ; next }
+        insec {
+            line = $0; sub(/#.*/, "", line)
+            split(line, kv, "=")
+            k = kv[1]; gsub(/[ \t]/, "", k)
+            if (tolower(k) == tolower(key)) {
+                v = substr(line, index(line, "=") + 1); gsub(/[ \t]/, "", v)
+                n = split(v, parts, ",")
+                for (i = 1; i <= n; i++) if (parts[i] != "") print parts[i]
+            }
+        }' "$1"
+}
+
+# The part of the config that `wg setconf` understands (no Address/DNS/...).
+conf_strip() {
+    grep -viE '^\s*(Address|DNS|MTU|Table|PreUp|PostUp|PreDown|PostDown|SaveConfig)\s*=' "$1"
+}
+
+# Direct routes = anything not through the tunnel. Safe to run while connected:
+# the tunnel's own route and the route to the VPN server are left alone.
+lockdown() {
+    local line r
+    line=$(ip -4 route show default | grep -v "dev $IFACE" | awk 'NR==1' || true)
+    if [ -n "$line" ]; then
+        # Remember how to reach the internet before removing the route.
+        set -- $line
+        local gw="" dev=""
+        while [ $# -gt 0 ]; do
+            case $1 in via) gw=$2; shift ;; dev) dev=$2; shift ;; esac
+            shift
+        done
+        [ -n "$gw" ] && [ -n "$dev" ] && echo "$gw $dev" > "$STATE/uplink"
+    fi
+    { ip -4 route show default | grep -v "dev $IFACE" || true; } | while read -r r; do
+        ip -4 route del $r 2>/dev/null || true
+    done
+    # Your local network (router, other devices) isn't reachable either: the
+    # only thing the box can reach directly is the VPN server, while connected.
+    if [ -f "$STATE/uplink" ]; then
+        local _gw uplink_dev ep=""
+        read -r _gw uplink_dev < "$STATE/uplink"
+        [ -f "$STATE/endpoint_route" ] && ep=$(awk '{print $1}' "$STATE/endpoint_route")
+        ep=${ep%/32}
+        { ip -4 route show dev "$uplink_dev" 2>/dev/null || true; } | while read -r r; do
+            [ -n "$ep" ] && [ "${r%% *}" = "$ep" ] && continue
+            ip -4 route del $r dev "$uplink_dev" 2>/dev/null || true
+        done
+    fi
+    # No IPv6 in the box at all, so nothing can go around the tunnel.
+    for f in /proc/sys/net/ipv6/conf/all/disable_ipv6 /proc/sys/net/ipv6/conf/default/disable_ipv6 \
+             /proc/sys/net/ipv6/conf/*/disable_ipv6; do
+        [ -w "$f" ] && echo 1 > "$f" 2>/dev/null || true
+    done
+    while ip -6 route del default 2>/dev/null; do :; done
+    # DNS only ever goes to the VPN's resolver (unreachable while off: no leaks).
+    write_dns "$(current_dns)"
+    seal_host_resolver
+}
+
+# Distrobox shares the computer's systemd-resolved socket, and Arch's default
+# nsswitch asks it before resolv.conf: lookups would leave through the
+# computer's own DNS (ISP), bypassing the tunnel. Use resolv.conf only, and
+# hide both paths to that socket. Runs at every box start, so a package update
+# rewriting nsswitch.conf can't undo it.
+seal_host_resolver() {
+    if grep -qE '^hosts:.*(resolve|mymachines)' /etc/nsswitch.conf 2>/dev/null; then
+        sed -i -E 's/^hosts:.*/hosts: files myhostname dns/' /etc/nsswitch.conf
+    fi
+    local d
+    for d in /run/systemd/resolve /run/host/run/systemd/resolve; do
+        [ -d "$d" ] || continue
+        [ "$(findmnt -n -o SOURCE "$d" 2>/dev/null)" = boxvpn-sealed ] && continue
+        if mountpoint -q "$d"; then umount -l "$d" 2>/dev/null || true; fi
+        # Whatever is still visible there (the host's own directory): cover it.
+        if [ -n "$(ls -A "$d" 2>/dev/null)" ]; then
+            mount -t tmpfs -o size=1k,mode=755 boxvpn-sealed "$d" 2>/dev/null || true
+        fi
+    done
+}
+
+current_server() { cat "$DIR/.current" 2>/dev/null || true; }
+
+current_dns() {
+    local s; s=$(current_server)
+    if [ -n "$s" ] && [ -f "$DIR/$s.conf" ]; then
+        conf_get "$DIR/$s.conf" Interface DNS | grep -vF : || true
+    fi
+}
+
+write_dns() {
+    local servers=${1:-10.2.0.1}
+    { echo "# managed by boxvpn"; for s in $servers; do echo "nameserver $s"; done; } > /etc/resolv.conf
+}
+
+down() {
+    ip link del "$IFACE" 2>/dev/null || true
+    if [ -f "$STATE/endpoint_route" ]; then
+        ip -4 route del $(cat "$STATE/endpoint_route") 2>/dev/null || true
+        rm -f "$STATE/endpoint_route"
+    fi
+}
+
+up() {
+    local server=${1:-$(current_server)}
+    [ -n "$server" ] || server=$(list | awk 'NR==1')
+    [ -n "$server" ] || die "no server configs in $DIR"
+    local conf="$DIR/$server.conf"
+    [ -f "$conf" ] || die "no config called $server"
+
+    lockdown
+    down
+    [ -f "$STATE/uplink" ] || die "can't find the box's network connection"
+    read -r gw dev < "$STATE/uplink"
+
+    local endpoint ep_ip
+    endpoint=$(conf_get "$conf" Peer Endpoint | awk 'NR==1')
+    ep_ip=${endpoint%:*}
+    [[ $ep_ip =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "endpoint must be an IPv4 address (got '$endpoint')"
+
+    # Only the VPN server itself is reachable directly.
+    # "onlink": the local subnet route is gone, so say the gateway is right there.
+    ip -4 route replace "$ep_ip/32" via "$gw" dev "$dev" onlink
+    echo "$ep_ip/32 via $gw dev $dev onlink" > "$STATE/endpoint_route"
+
+    if ! ip link add dev "$IFACE" type wireguard 2>/dev/null; then
+        if command -v wireguard-go >/dev/null; then
+            WG_PROCESS_FOREGROUND=0 wireguard-go "$IFACE" >/dev/null 2>&1 \
+                || { down; die "couldn't start wireguard-go"; }
+        else
+            down
+            die "WireGuard isn't available: restart your computer so its kernel module can load"
+        fi
+    fi
+
+    wg setconf "$IFACE" <(conf_strip "$conf") || { down; die "bad config: $server"; }
+    local addr
+    for addr in $(conf_get "$conf" Interface Address); do
+        [[ $addr == *:* ]] && continue   # IPv6 is disabled in the box
+        ip -4 address add "$addr" dev "$IFACE"
+    done
+    local mtu; mtu=$(conf_get "$conf" Interface MTU | awk 'NR==1')
+    ip link set mtu "${mtu:-1420}" up dev "$IFACE"
+    ip -4 route add default dev "$IFACE"
+
+    echo "$server" > "$DIR/.current"; own "$DIR/.current"
+    write_dns "$(current_dns)"
+    echo "connected to $server"
+}
+
+list() {
+    local f
+    for f in "$DIR"/*.conf; do
+        [ -e "$f" ] || continue
+        basename "$f" .conf
+    done
+}
+
+status() {
+    local connected=no handshake=0 now
+    if ip link show "$IFACE" >/dev/null 2>&1; then
+        connected=yes
+        handshake=$(wg show "$IFACE" latest-handshakes 2>/dev/null | awk '{print $2; exit}')
+        handshake=${handshake:-0}
+    fi
+    now=$(date +%s)
+    echo "connected=$connected"
+    echo "server=$(current_server)"
+    if [ "${handshake:-0}" -gt 0 ]; then echo "handshake_age=$((now - handshake))"; else echo "handshake_age="; fi
+    echo "autoconnect=$([ -e "$DIR/.no-autoconnect" ] && echo no || echo yes)"
+    # Any route that doesn't go through the tunnel, other than the one to the VPN server.
+    local ep; ep=$(awk '{print $1}' "$STATE/endpoint_route" 2>/dev/null || true)
+    # `ip route` prints a host route without its /32, so compare the bare address.
+    local others; others=$(ip -4 route show | awk -v ep="${ep%/32}" -v ifc="$IFACE" '
+        $1 != ep && $0 !~ ("dev " ifc "( |$)") { n++ } END { print n + 0 }')
+    echo "direct_route=$([ "${others:-0}" -gt 0 ] && echo yes || echo no)"
+    echo "servers=$(list | paste -sd, -)"
+}
+
+case ${1:-status} in
+    boot)
+        lockdown
+        if [ ! -e "$DIR/.no-autoconnect" ] && [ -n "$(current_server)$(list | awk 'NR==1')" ]; then
+            # Subshell: a failed connect must not fail the box's startup.
+            ( up ) || echo "boxvpn: not connected; the box stays offline" >&2
+        fi ;;
+    lockdown) lockdown ;;
+    up) up "${2:-}" ;;
+    down) down; echo "disconnected (box is offline)" ;;
+    status) status ;;
+    list) list ;;
+    autoconnect)
+        case ${2:-} in
+            on) rm -f "$DIR/.no-autoconnect" ;;
+            off) touch "$DIR/.no-autoconnect"; own "$DIR/.no-autoconnect" ;;
+            *) die "usage: boxvpn autoconnect on|off" ;;
+        esac ;;
+    *) die "unknown command: $1" ;;
+esac

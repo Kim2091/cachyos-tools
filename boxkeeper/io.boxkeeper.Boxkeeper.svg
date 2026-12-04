@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Boxkeeper: an open cardboard box with a package popping out -->
+  <defs>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d79653"/>
+      <stop offset="1" stop-color="#b8763a"/>
+    </linearGradient>
+    <linearGradient id="flap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6ad6c"/>
+      <stop offset="1" stop-color="#cf8d4b"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="64" cy="117" rx="44" ry="6" fill="#000" opacity="0.22"/>
+
+  <!-- flaps folded open, behind everything -->
+  <polygon points="27,62 37,51 15,38 5,51" fill="url(#flap)" stroke="#9a6230" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="101,62 91,51 113,38 123,51" fill="url(#flap)" stroke="#9a6230" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- dark inside of the box -->
+  <polygon points="27,62 101,62 91,51 37,51" fill="#5e3a1a"/>
+
+  <!-- the package rising out -->
+  <g transform="rotate(-10 64 36)">
+    <polygon points="64,12 84,23 64,34 44,23" fill="#86cbff" stroke="#1f5f9e" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="44,23 64,34 64,58 44,47" fill="#3f8fdc" stroke="#1f5f9e" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="84,23 64,34 64,58 84,47" fill="#2b6fb8" stroke="#1f5f9e" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="54" y1="17.5" x2="74" y2="28.5" stroke="#eaf6ff" stroke-width="4" stroke-linecap="round"/>  </g>
+
+  <!-- front of the box, in front of the package -->
+  <polygon points="27,62 101,62 97,112 31,112" fill="url(#front)" stroke="#9a6230" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="57,62 71,62 70.5,112 57.5,112" fill="#e9bd85" opacity="0.85"/>
+  <line x1="27" y1="62" x2="101" y2="62" stroke="#f0c48c" stroke-width="2"/>
+
+  <!-- pop lines -->
+  <g stroke="#ffcf5c" stroke-width="3.5" stroke-linecap="round">
+    <line x1="36" y1="14" x2="29" y2="7"/>
+    <line x1="94" y1="12" x2="101" y2="5"/>
+    <line x1="30" y1="28" x2="21" y2="26"/>
+  </g>
+</svg>

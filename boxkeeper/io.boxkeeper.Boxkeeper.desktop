@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Boxkeeper
+Comment=Install programs in separate, deletable boxes
+Exec=boxkeeper
+Icon=io.boxkeeper.Boxkeeper
+Terminal=false
+Categories=System;
+Keywords=distrobox;container;podman;
+StartupWMClass=io.boxkeeper.Boxkeeper
