@@ -1,5 +1,8 @@
 # cachyos-tools
 
+[![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-72A4F2?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/J3J3BCC3L)
+[![Support me on Patreon](https://img.shields.io/badge/Patreon-Support%20me-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/c/sparkles1)
+
 Small desktop apps for Linux, made on CachyOS. They're GTK 4 / libadwaita
 apps written in Python, and they work on other Arch-based distros too (Task
 Monitor and GPU Launcher on any Linux).
@@ -32,3 +35,7 @@ cd cachyos-tools
 
 Everything installs for your user only, into `~/.local`, and appears in your
 app menu.
+
+## License
+
+[MIT](LICENSE)
