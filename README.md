@@ -7,11 +7,26 @@ Small desktop apps for Linux, made on CachyOS. They're GTK 4 / libadwaita
 apps written in Python, and they work on other Arch-based distros too (Task
 Monitor and GPU Launcher on any Linux).
 
-| Tool | What it does |
-|---|---|
-| [Task Monitor](taskmon/) | A Windows Task Manager–style system monitor: processes grouped into apps and background tasks, with CPU, memory, disk, network, GPU and sensor graphs. |
-| [GPU Launcher](gpu-launcher/) | Runs a program on the GPU you pick (for example the integrated GPU instead of the dedicated one), and can add it to your app menu that way. |
-| [Boxkeeper](boxkeeper/) | Keeps programs in separate, fully deletable Distrobox containers, with an optional per-box VPN with a kill switch. |
+## [Task Monitor](taskmon/)
+
+A Windows Task Manager–style system monitor: processes grouped into apps and
+background tasks, with CPU, memory, disk, network, GPU and sensor graphs.
+
+![Task Monitor's Performance tab](screenshots/taskmon.png)
+
+## [GPU Launcher](gpu-launcher/)
+
+Runs a program on the GPU you pick (for example the integrated GPU instead of
+the dedicated one), and can add it to your app menu that way.
+
+![GPU Launcher](screenshots/gpu-launcher.png)
+
+## [Boxkeeper](boxkeeper/)
+
+Keeps programs in separate, fully deletable Distrobox containers, with an
+optional per-box VPN with a kill switch.
+
+![Boxkeeper showing a box with its own VPN](screenshots/boxkeeper.png)
 
 ## Requirements
 

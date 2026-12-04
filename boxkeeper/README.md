@@ -5,6 +5,8 @@ Each box is an Arch Linux container made with [Distrobox](https://distrobox.it)
 and its own home folder in `~/boxes/<name>`, so you can install a program
 twice, keep two copies apart, or try something out and remove every trace of it.
 
+![Boxkeeper showing a box with its own VPN](../screenshots/boxkeeper.png)
+
 ## Features
 
 - Create a box and install programs into it, picking them from the apps already

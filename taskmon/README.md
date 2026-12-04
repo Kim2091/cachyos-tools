@@ -4,6 +4,8 @@ A dark, Windows Task Manager–style system monitor for Linux, built with
 GTK 4 and libadwaita. It shows the same data as [btop++](https://github.com/aristocratos/btop),
 laid out so it's easy to read.
 
+![Task Monitor's Performance tab](../screenshots/taskmon.png)
+
 ## Features
 
 **Processes**

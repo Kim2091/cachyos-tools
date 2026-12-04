@@ -3,6 +3,8 @@
 A small GTK4 app for Linux that runs a program on the GPU you pick, for
 example the integrated GPU instead of the discrete one.
 
+![GPU Launcher](../screenshots/gpu-launcher.png)
+
 Each graphics API chooses its GPU separately, so GPU Launcher sets the
 environment variables for all of them:
 

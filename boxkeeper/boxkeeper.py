@@ -229,6 +229,13 @@ def find_terminal(cmd):
     return None
 
 
+def tilde(path):
+    """Show paths in your home folder as ~/..., like a file manager does."""
+    if path == HOST_HOME or path.startswith(HOST_HOME + "/"):
+        return "~" + path[len(HOST_HOME):]
+    return path
+
+
 def human_size(n):
     return GLib.format_size(n) if n else "0 bytes"
 
@@ -1033,7 +1040,7 @@ class VpnGroup(Adw.PreferencesGroup):
                                       active=box.vpn_autoconnect)
         folder = Adw.ActionRow(title="Server configs",
                                subtitle=GLib.markup_escape_text(
-                                   f"{box.vpn_dir} (WireGuard .conf files)"),
+                                   f"{tilde(box.vpn_dir)} (WireGuard .conf files)"),
                                activatable=True)
         folder.add_suffix(Gtk.Image(icon_name="folder-open-symbolic"))
         folder.connect("activated", lambda *_: win._open_folder(box.vpn_dir))
@@ -1350,7 +1357,7 @@ class Window(Adw.ApplicationWindow):
         home = Adw.ActionRow(
             title="Home folder",
             subtitle=GLib.markup_escape_text(
-                box.home + (" (shared with you)" if box.shares_home else "")),
+                tilde(box.home) + (" (shared with you)" if box.shares_home else "")),
             activatable=True)
         home.add_suffix(Gtk.Image(icon_name="folder-open-symbolic"))
         home.connect("activated", lambda *_: self._open_folder(box.home))
