@@ -289,7 +289,7 @@ def label(text="", css=(), xalign=0.0, **kw):
 class Page(Gtk.ScrolledWindow):
     def __init__(self, title, device=""):
         super().__init__()
-        self.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4,
                            margin_top=18, margin_bottom=18, margin_start=24, margin_end=24)
         self.set_child(self.box)
@@ -333,29 +333,36 @@ class Page(Gtk.ScrolledWindow):
             g._maxlabel.set_text(g._fmt(g.top()))
 
     def stats_area(self, cols=3):
-        h = Gtk.Box(spacing=48, margin_top=10)
-        self.big_grid = Gtk.Grid(column_spacing=32, row_spacing=12)
+        # A FlowBox, so the details list moves under the big numbers in a narrow window.
+        h = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=48,
+                        row_spacing=18, min_children_per_line=1, max_children_per_line=2,
+                        margin_top=10, halign=Gtk.Align.START)
+        self.big_grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, column_spacing=32,
+                                    row_spacing=12, min_children_per_line=1,
+                                    max_children_per_line=cols, homogeneous=True,
+                                    halign=Gtk.Align.START)
         self.big_grid.set_valign(Gtk.Align.START)
         self.kv_grid = Gtk.Grid(column_spacing=18, row_spacing=4)
         self.kv_grid.set_valign(Gtk.Align.START)
-        h.append(self.big_grid)
-        h.append(self.kv_grid)
+        for g in (self.big_grid, self.kv_grid):
+            h.append(g)
+            g.get_parent().set_focusable(False)
         self.box.append(h)
-        self._cols = cols
 
     def big(self, caption):
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         v.append(label(caption, ["caption"]))
         val = label("—", ["big-value", "num"])
         v.append(val)
-        self.big_grid.attach(v, self._bigs % self._cols, self._bigs // self._cols, 1, 1)
+        self.big_grid.append(v)
+        v.get_parent().set_focusable(False)
         self._bigs += 1
         return val
 
     def kv(self, key):
         k = label(key, ["kv-key"])
         k.set_valign(Gtk.Align.START)
-        v = label("—", ["num"])
+        v = label("—", ["num"], wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR)
         self.kv_grid.attach(k, 0, self._kvs, 1, 1)
         self.kv_grid.attach(v, 1, self._kvs, 1, 1)
         self._kvs += 1
@@ -488,7 +495,7 @@ class MemPage(Page):
         self.graph_block("Memory usage", self.graph, 230, fmt=fmt_bytes)
         cap = Gtk.Box()
         cap.append(label("Memory composition  ·  in use | cache & reclaimable | free",
-                         ["caption"], hexpand=True))
+                         ["caption"], hexpand=True, wrap=True))
         self.box.append(cap)
         self.comp = CompositionBar(C_MEM)
         self.box.append(self.comp)
@@ -673,7 +680,7 @@ class GpuPage(Page):
         # ---- GPU memory by process
         head = Gtk.Box(margin_top=6)
         head.append(label("Memory by process", ["kv-section"], hexpand=True))
-        self.vsum = label("", ["caption", "num"], xalign=1.0)
+        self.vsum = label("", ["caption", "num"], xalign=1.0, wrap=True)
         self.vsum.set_valign(Gtk.Align.END)
         head.append(self.vsum)
         self.box.append(head)
@@ -682,7 +689,7 @@ class GpuPage(Page):
         note = "Ending a process frees the GPU memory it holds."
         if not self.nv:
             note += "  Only your own processes are listed (amdgpu fdinfo, refreshed every 3 s)."
-        self.box.append(label(note, ["caption"], margin_top=4))
+        self.box.append(label(note, ["caption"], margin_top=4, wrap=True))
         self.pgrid = Gtk.Grid(column_spacing=18, row_spacing=3, margin_top=6)
         self.box.append(self.pgrid)
         self.more = Gtk.Button(halign=Gtk.Align.START, margin_top=2)
@@ -1066,7 +1073,8 @@ class SideRow(Gtk.ListBoxRow):
         self.graph = Graph(color, maxval=maxval, mini=True, floor=floor)
         for i in range(nseries):
             self.graph.add("line" if i == 0 else "dash")
-        self.graph.set_size_request(78, 52)
+        self.graph.set_size_request(-1, 52)  # width from CSS (.side-graph)
+        self.graph.add_css_class("side-graph")
         self.graph.set_hexpand(False)
         box.append(self.graph)
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
@@ -1096,6 +1104,7 @@ class PerfView(Gtk.Box):
         sc = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         sc.set_child(self.listbox)
         sc.set_size_request(290, -1)
+        self.sidebar = sc
         self.append(sc)
         self.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
         self.stack = Gtk.Stack(hexpand=True)
@@ -1382,7 +1391,8 @@ class ProcessView(Gtk.Box):
         self.expand_btn = Gtk.Button(label="Collapse all")
         self.expand_btn.add_css_class("flat")
         top.append(self.expand_btn)
-        self.summary = label("", ["summary", "num"], hexpand=True, xalign=1.0)
+        self.summary = label("", ["summary", "num"], hexpand=True, xalign=1.0,
+                             ellipsize=Pango.EllipsizeMode.END)
         top.append(self.summary)
         self.cols_btn = Gtk.MenuButton(icon_name="view-more-symbolic",
                                        tooltip_text="Choose columns")
@@ -1947,6 +1957,8 @@ CSS = """
 .kv-section { font-weight: 700; margin-top: 10px; opacity: 0.9; }
 .side-title { font-size: 12.5pt; font-weight: 600; }
 .side-sub { font-size: 9.5pt; opacity: 0.68; }
+.side-graph { min-width: 78px; }
+.narrow .side-graph { min-width: 44px; }
 .summary { opacity: 0.75; }
 .num { font-feature-settings: "tnum"; }
 columnview.proc-table > listview > row > cell { padding: 0; }
@@ -1983,6 +1995,15 @@ class Window(Adw.ApplicationWindow):
                                          "view-list-symbolic")
         self.vstack.add_titled_with_icon(self.perf, "performance", "Performance",
                                          "utilities-system-monitor-symbolic")
+
+        # Smallest size, and a narrower sidebar and search box below 900 px wide.
+        self.set_size_request(560, 400)
+        narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 900sp"))
+        narrow.add_setter(self.perf.sidebar, "width-request", 210)
+        narrow.connect("apply", lambda _b: self.perf.sidebar.add_css_class("narrow"))
+        narrow.connect("unapply", lambda _b: self.perf.sidebar.remove_css_class("narrow"))
+        narrow.add_setter(self.procs.search, "width-request", 200)
+        self.add_breakpoint(narrow)
 
         act = Gio.SimpleAction.new("signal", GLib.VariantType.new("i"))
         act.connect("activate", lambda _a, v: self.procs.send(v.get_int32()))
