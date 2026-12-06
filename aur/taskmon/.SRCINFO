@@ -1,6 +1,6 @@
 pkgbase = taskmon
 	pkgdesc = A Windows Task Manager-style system monitor (GTK 4 / libadwaita)
-	pkgver = 1.0.0
+	pkgver = 1.0.1
 	pkgrel = 1
 	url = https://github.com/Kim2091/cachyos-tools
 	arch = any
@@ -13,7 +13,7 @@ pkgbase = taskmon
 	optdepends = nvidia-utils: NVIDIA GPU usage and memory
 	optdepends = pciutils: GPU names
 	optdepends = polkit: ending processes owned by other users
-	source = taskmon-1.0.0.tar.gz::https://github.com/Kim2091/cachyos-tools/archive/refs/tags/taskmon-1.0.0.tar.gz
-	sha256sums = ee8e7ef264e057b2e40ddc9f32f4fbcc6410d684ab3f6ea956c3ee2cbcba45f3
+	source = taskmon-1.0.1.tar.gz::https://github.com/Kim2091/cachyos-tools/archive/refs/tags/taskmon-1.0.1.tar.gz
+	sha256sums = a47c2b8713c2b41dbb21b029573d36735fb934c5a02f13ae1234db12772bba9f
 
 pkgname = taskmon

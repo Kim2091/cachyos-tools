@@ -1,6 +1,6 @@
 pkgbase = boxkeeper
 	pkgdesc = Keep programs in separate, fully deletable Distrobox containers, with an optional per-box VPN (GTK 4 / libadwaita)
-	pkgver = 1.0.0
+	pkgver = 1.0.1
 	pkgrel = 1
 	url = https://github.com/Kim2091/cachyos-tools
 	arch = any
@@ -11,7 +11,7 @@ pkgbase = boxkeeper
 	depends = libadwaita>=1:1.6
 	depends = distrobox
 	depends = podman
-	source = boxkeeper-1.0.0.tar.gz::https://github.com/Kim2091/cachyos-tools/archive/refs/tags/boxkeeper-1.0.0.tar.gz
-	sha256sums = aac0b6ae6a81ef2fb8ebaa9ad424ae817bd2d2e93f20cf25965684b7b5024950
+	source = boxkeeper-1.0.1.tar.gz::https://github.com/Kim2091/cachyos-tools/archive/refs/tags/boxkeeper-1.0.1.tar.gz
+	sha256sums = f325e256a723efc9669ad092621fd975d31f1cc258cb0375983c87c93b094653
 
 pkgname = boxkeeper
