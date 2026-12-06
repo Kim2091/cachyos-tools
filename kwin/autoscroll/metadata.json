@@ -1,0 +1,7 @@
+{
+    "KPlugin": {
+        "Description": "Windows/Firefox-style middle-click autoscroll",
+        "EnabledByDefault": true,
+        "Name": "Autoscroll"
+    }
+}

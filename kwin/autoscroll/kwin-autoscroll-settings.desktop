@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Autoscroll Settings
+Comment=Configure middle-click autoscroll
+Exec=kwin-autoscroll-settings
+Icon=input-mouse
+Categories=Settings;HardwareSettings;Qt;KDE;
+Keywords=autoscroll;middle click;scroll;mouse;

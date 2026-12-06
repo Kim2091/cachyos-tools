@@ -1,7 +1,61 @@
 # KWin plugins
 
-Two small add-ons for KDE Plasma 6 that make the taskbar and Alt+Tab behave
-more like Windows 11.
+Three add-ons for KDE Plasma 6 that make the desktop behave more like Windows
+11 and Firefox.
+
+- [Autoscroll](#autoscroll): middle-click scrolling in every app
+- [Taskbar Preview Cycle](#taskbar-preview-cycle): Meta+1 … 9 with window
+  previews
+- [Windows 11 Style](#windows-11-style): an Alt+Tab switcher with live previews
+
+## Autoscroll
+
+Middle-click autoscroll, like in Firefox or on Windows, for every app. Hold the
+middle button and move the mouse, and the window under it scrolls; the further
+you move, the faster it goes. It runs inside KWin, so it works in any app that
+can scroll, even ones with no autoscroll of their own.
+
+![Autoscroll settings](../screenshots/autoscroll-settings.png)
+
+- **Smart mode** (the default): a quick middle-click still does what it
+  normally does (close a tab, open a link in a new tab, paste). Middle-press and
+  drag scrolls while you hold the button. Middle-press, hold still for a moment,
+  then release, and autoscroll stays on until you click.
+- **Click mode:** every middle-click turns autoscroll on, exactly like Firefox.
+- It keeps scrolling the part of the window you clicked, even when the cursor
+  moves over something else.
+- Any click or the scroll wheel stops it.
+- It's skipped in fullscreen windows and in games that lock the mouse, and in
+  any app you list in the settings. Firefox and LibreWolf are on that list by
+  default, because they have their own.
+
+Change these in **Autoscroll Settings** in your app menu. Changes apply
+straight away.
+
+### Install
+
+This one is compiled, and KWin plugins only work with the KWin version they
+were built for. The installer builds it and adds a pacman hook that rebuilds it
+after every KWin update. If a rebuild ever fails, the hook removes the plugin,
+so KWin keeps working and you just lose autoscroll until it's fixed.
+
+You need the build tools:
+
+```sh
+sudo pacman -S --needed base-devel cmake extra-cmake-modules
+```
+
+Then, from this repo (keep the folder: the rebuild hook uses it):
+
+```sh
+sudo kwin/autoscroll/install.sh
+```
+
+Log out and back in to start using it. To remove it:
+`sudo kwin/autoscroll/uninstall.sh`.
+
+It's for Arch-based distros (the rebuild hook is a pacman hook). It was written
+for and tested with KWin 6.8 on Wayland.
 
 ## Taskbar Preview Cycle
 
@@ -10,8 +64,8 @@ A KWin script for Meta+1 … Meta+9 (the keys that open taskbar entry 1 … 9):
 - If the app has one window, it opens or focuses it, like Plasma's own
   shortcut.
 - If the app has several windows, a strip of their live previews appears above
-  the taskbar icon, and each press of the same key moves to the next window.
-  You can also click a preview.
+  the taskbar icon. Each press of the same key moves to the next window, and you
+  can also click a preview.
 - If the app already has focus, the first press only shows the strip; the next
   press switches.
 
@@ -31,28 +85,28 @@ including pinned apps.
 
 An Alt+Tab window switcher: a centred panel with one tile per window, each
 showing the app icon and title above a live preview. Tiles keep the window's
-shape and wrap onto more rows when there are many. It follows your light or
+shape and wrap onto more rows when there are many, and it follows your light or
 dark colour scheme. Arrow keys move around, clicking a tile switches to it, and
 hovering shows a close button.
 
 **Setup:** install it (below), then pick **Windows 11 Style** in System
 Settings → Window Management → Task Switcher → Visualization.
 
-## Install
+## Installing the two scripts
 
-From the AUR:
-
-```sh
-paru -S kwin-scripts-taskbar-preview-cycle kwin-switcher-w11-style
-```
-
-From the KDE Store: in System Settings, use **Get New…** on the KWin Scripts
-page or the Task Switcher page, and search for the name.
-
-Or from this repo, for your user only:
+Either from this repo, for your user only:
 
 ```sh
 ./install.sh kwin
+```
+
+Or download the file from the
+[Releases page](https://github.com/Kim2091/cachyos-tools/releases) and
+install it:
+
+```sh
+kpackagetool6 -t KWin/Script -i taskbarpreviewcycle-1.0.0.kwinscript
+kpackagetool6 -t KWin/WindowSwitcher -i w11_style-1.0.0.tar.gz
 ```
 
 ## License

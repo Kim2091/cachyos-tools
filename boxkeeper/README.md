@@ -65,9 +65,6 @@ kernels). Run `sudo modprobe wireguard` once, or reboot after a kernel update.
 2. Copy `boxvpn` into it, from Boxkeeper's terminal for that box:
 
    ```sh
-   # installed from the AUR:
-   sudo install -m755 /run/host/usr/share/boxkeeper/boxvpn /usr/local/bin/boxvpn
-   # installed with ./install.sh:
    sudo install -m755 /run/host/home/$USER/.local/share/boxkeeper/boxvpn /usr/local/bin/boxvpn
    ```
 

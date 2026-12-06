@@ -4,6 +4,10 @@
 #   ./aur/publish.sh boxkeeper        just one
 # Needs an AUR account with your SSH key added.
 #
+# First publish: the READMEs don't mention the AUR yet. Add the paru lines to
+# README.md and kwin/README.md, and in boxkeeper/README.md the boxvpn path for
+# AUR installs (/run/host/usr/share/boxkeeper/boxvpn).
+#
 # To release a new version of a tool:
 #   1. tag it:          git tag -a boxkeeper-1.1.0 -m "boxkeeper 1.1.0" && git push origin boxkeeper-1.1.0
 #   2. in aur/boxkeeper/PKGBUILD: set pkgver=1.1.0, pkgrel=1, then run `updpkgsums` there
