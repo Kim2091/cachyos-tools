@@ -8,7 +8,7 @@ url="https://github.com/Kim2091/cachyos-tools"
 license=('GPL-2.0-or-later')
 depends=('kwin>=6')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('4ee09e68b447c381604c8d6262ccd08610fea86505fe2f815dc1262630f56b65')
 
 package() {
     cd "cachyos-tools-$pkgname-$pkgver/kwin"

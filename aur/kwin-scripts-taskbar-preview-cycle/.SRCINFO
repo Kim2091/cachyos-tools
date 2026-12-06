@@ -1,0 +1,12 @@
+pkgbase = kwin-scripts-taskbar-preview-cycle
+	pkgdesc = KWin script: Meta+1..9 show previews of an app's windows and step through them, like Windows
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://github.com/Kim2091/cachyos-tools
+	arch = any
+	license = GPL-2.0-or-later
+	depends = kwin>=6
+	source = kwin-scripts-taskbar-preview-cycle-1.0.0.tar.gz::https://github.com/Kim2091/cachyos-tools/archive/refs/tags/kwin-scripts-taskbar-preview-cycle-1.0.0.tar.gz
+	sha256sums = 607cd3d64dcfbfeda4a32ef736687ca2cfd9d140e20f26aedb1e21a3a02a623c
+
+pkgname = kwin-scripts-taskbar-preview-cycle

@@ -1,0 +1,12 @@
+pkgbase = kwin-switcher-w11-style
+	pkgdesc = Windows 11-style Alt+Tab window switcher for KDE Plasma 6
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://github.com/Kim2091/cachyos-tools
+	arch = any
+	license = GPL-2.0-or-later
+	depends = kwin>=6
+	source = kwin-switcher-w11-style-1.0.0.tar.gz::https://github.com/Kim2091/cachyos-tools/archive/refs/tags/kwin-switcher-w11-style-1.0.0.tar.gz
+	sha256sums = 4ee09e68b447c381604c8d6262ccd08610fea86505fe2f815dc1262630f56b65
+
+pkgname = kwin-switcher-w11-style
