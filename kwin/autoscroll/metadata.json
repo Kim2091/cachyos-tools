@@ -1,7 +1,12 @@
 {
     "KPlugin": {
+        "Id": "kwin_autoscroll",
+        "Name": "Autoscroll",
         "Description": "Windows/Firefox-style middle-click autoscroll",
-        "EnabledByDefault": true,
-        "Name": "Autoscroll"
+        "License": "GPL-2.0-or-later",
+        "Authors": [{ "Name": "Kim2091" }],
+        "Version": "1.0.0",
+        "Website": "https://github.com/Kim2091/cachyos-tools",
+        "EnabledByDefault": true
     }
 }

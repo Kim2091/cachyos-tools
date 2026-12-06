@@ -21,15 +21,23 @@ twice, keep two copies apart, or try something out and remove every trace of it.
 
 ## Requirements
 
-Python 3.10+, PyGObject, GTK 4, libadwaita 1.5+, `distrobox` and `podman`.
+Python 3.10+, PyGObject, GTK 4, libadwaita 1.6+, `distrobox` and `podman`:
+
+```sh
+sudo pacman -S --needed python-gobject gtk4 libadwaita distrobox podman
+```
 
 ## Install
 
+From the top folder of this repo:
+
 ```sh
-./install.sh
+./install.sh boxkeeper      # installs for your user, into ~/.local
+./uninstall.sh boxkeeper    # removes it again
 ```
 
-This puts `boxkeeper` in `~/.local/bin` and adds it to the application menu.
+Uninstalling keeps your boxes. Delete those in Boxkeeper first if you want them
+gone too.
 
 ## How separate are the boxes?
 
@@ -88,3 +96,8 @@ dnsleaktest.com) in the box's browser should show only the VPN's servers.
 
 From the box's terminal, `sudo boxvpn up [server]`, `sudo boxvpn down`,
 `sudo boxvpn status` and `sudo boxvpn autoconnect on|off` work too.
+
+## Files
+
+- Each box's home folder: `~/boxes/<name>`
+- A VPN box's server configs: `~/boxes/<name>/.config/boxvpn/`

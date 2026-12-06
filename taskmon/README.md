@@ -44,35 +44,33 @@ laid out so it's easy to read.
   battery; without one it adds up the CPU and GPUs, which leaves out the rest of the system
 - **Sensors**: every hwmon temperature and fan, with warning and critical limits
 
-Settings (tree view, visible columns, expanded sections, per-core view, core labels) are saved in `~/.config/taskmon/settings.json`.
-
 ## Requirements
 
-- Python 3
-- GTK 4 and libadwaita (1.4 or newer), with PyGObject and pycairo
-- psutil
+Python 3.10+, PyGObject, pycairo, GTK 4, libadwaita 1.4+ and psutil:
+
+```sh
+sudo pacman -S --needed python-gobject python-cairo python-psutil gtk4 libadwaita
+```
 
 Optional:
 - `nvidia-utils` (`nvidia-smi`, `libnvidia-ml`) for NVIDIA GPU stats and per-process VRAM
 - `pciutils` (`lspci`) for AMD GPU names
 - `polkit` (`pkexec`) to signal other users' processes
 
-On Arch:
+## Install
+
+From the top folder of this repo:
 
 ```sh
-sudo pacman -S python-gobject python-cairo python-psutil gtk4 libadwaita
+./install.sh taskmon      # installs for your user, into ~/.local
+./uninstall.sh taskmon    # removes it again
 ```
 
-## Running
+To install for every user instead, run `sudo make install` in this folder
+(`sudo make uninstall` removes it). To try it without installing:
+`python3 taskmon.py`.
 
-```sh
-python3 taskmon.py
-```
+## Files
 
-## Installing
-
-```sh
-sudo make install             # installs to /usr
-sudo make uninstall
-make install PREFIX=~/.local  # per-user install
-```
+- Settings (tree view, visible columns, expanded sections, per-core view, core
+  labels): `~/.config/taskmon/settings.json`

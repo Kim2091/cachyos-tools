@@ -1,8 +1,11 @@
 #!/bin/sh
-# Installs the tools for the current user (no root needed).
-#   ./install.sh                  all of them
+# Installs the tools. Everything except autoscroll is for your user only
+# (into ~/.local); autoscroll is system-wide and asks for sudo.
+#   ./install.sh                     the three apps
 #   ./install.sh taskmon boxkeeper   just these
-#   ./install.sh kwin             the KWin plugins (not part of "all")
+#   ./install.sh kwin                Taskbar Preview Cycle + Windows 11 Style
+#   ./install.sh autoscroll          the Autoscroll KWin plugin
+# Remove them again with ./uninstall.sh and the same names.
 set -e
 cd "$(dirname "$0")"
 [ $# -gt 0 ] || set -- taskmon gpu-launcher boxkeeper
@@ -24,7 +27,9 @@ for tool in "$@"; do
             kpackagetool6 -t KWin/WindowSwitcher -u kwin/w11_style >/dev/null 2>&1 ||
                 kpackagetool6 -t KWin/WindowSwitcher -i kwin/w11_style
             echo "Installed the KWin plugins; see kwin/README.md to turn them on" ;;
-        *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, kwin)" >&2; exit 1 ;;
+        autoscroll) sudo ./kwin/autoscroll/install.sh ;;
+        *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, kwin, autoscroll)" >&2
+           exit 1 ;;
     esac
 done
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true

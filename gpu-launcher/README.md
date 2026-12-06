@@ -27,16 +27,25 @@ environment variables for all of them:
 
 ## Requirements
 
-Python 3.10+, PyGObject, GTK 4 and libadwaita 1.5+. `lspci` gives better GPU
-names; `vulkaninfo` and `eglinfo` are used for DXVK device names and the Test button.
+Python 3.10+, PyGObject, GTK 4 and libadwaita 1.5+:
+
+```sh
+sudo pacman -S --needed python-gobject gtk4 libadwaita
+```
+
+Optional:
+- `pciutils` (`lspci`) for better GPU names
+- `vulkan-tools` (`vulkaninfo`) and `mesa-utils` (`eglinfo`) for DXVK device
+  names and the Test button
 
 ## Install
 
-```sh
-./install.sh
-```
+From the top folder of this repo:
 
-This puts `gpu-launcher` in `~/.local/bin` and adds it to the application menu.
+```sh
+./install.sh gpu-launcher      # installs for your user, into ~/.local
+./uninstall.sh gpu-launcher    # removes it again
+```
 
 ## Files
 

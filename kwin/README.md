@@ -30,7 +30,8 @@ can scroll, even ones with no autoscroll of their own.
   default, because they have their own.
 
 Change these in **Autoscroll Settings** in your app menu. Changes apply
-straight away.
+straight away, and are saved in the `[Autoscroll]` section of
+`~/.config/kwinrc`.
 
 ### Install
 
@@ -45,14 +46,15 @@ You need the build tools:
 sudo pacman -S --needed base-devel cmake extra-cmake-modules
 ```
 
-Then, from this repo (keep the folder: the rebuild hook uses it):
+Then, from the top folder of this repo (keep the folder afterwards: the
+rebuild hook uses it):
 
 ```sh
-sudo kwin/autoscroll/install.sh
+./install.sh autoscroll      # asks for your password; installs system-wide
+./uninstall.sh autoscroll    # removes it again
 ```
 
-Log out and back in to start using it. To remove it:
-`sudo kwin/autoscroll/uninstall.sh`.
+Log out and back in after either one.
 
 It's for Arch-based distros (the rebuild hook is a pacman hook). It was written
 for and tested with KWin 6.8 on Wayland.
@@ -92,17 +94,18 @@ hovering shows a close button.
 **Setup:** install it (below), then pick **Windows 11 Style** in System
 Settings → Window Management → Task Switcher → Visualization.
 
-## Installing the two scripts
+## Installing Taskbar Preview Cycle and Windows 11 Style
 
-Either from this repo, for your user only:
+From the top folder of this repo:
 
 ```sh
-./install.sh kwin
+./install.sh kwin      # installs both for your user
+./uninstall.sh kwin    # removes them again
 ```
 
-Or download the file from the
-[Releases page](https://github.com/Kim2091/cachyos-tools/releases) and
-install it:
+Or download a single one from the
+[Releases page](https://github.com/Kim2091/cachyos-tools/releases) and install
+it with:
 
 ```sh
 kpackagetool6 -t KWin/Script -i taskbarpreviewcycle-1.0.0.kwinscript

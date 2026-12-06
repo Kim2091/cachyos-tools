@@ -41,32 +41,42 @@ For KDE Plasma 6:
 
 ## Requirements
 
-For the three apps: Python 3.10+, PyGObject, GTK 4 and libadwaita 1.5+:
+The three apps need Python 3.10+, PyGObject, GTK 4 and libadwaita (1.6+ for
+Boxkeeper):
 
 ```sh
 sudo pacman -S --needed python-gobject gtk4 libadwaita
 ```
 
 Each tool's README lists anything else it needs (Task Monitor needs
-`python-psutil`; Boxkeeper needs `distrobox` and `podman`).
+`python-psutil`; Boxkeeper needs `distrobox` and `podman`; Autoscroll needs
+build tools).
 
 ## Install
 
 ```sh
 git clone https://github.com/Kim2091/cachyos-tools
 cd cachyos-tools
-./install.sh                      # all three apps
+./install.sh                      # the three apps
 ./install.sh taskmon boxkeeper    # or just some
+./install.sh kwin                 # Taskbar Preview Cycle + Windows 11 Style
+./install.sh autoscroll           # Autoscroll (asks for your password)
 ```
 
-The apps install for your user only, into `~/.local`, and appear in your app
-menu.
+Remove any of them with `./uninstall.sh` and the same names. Your settings and
+Boxkeeper's boxes are kept.
 
-The KWin plugins install differently: `./install.sh kwin` adds Taskbar Preview
-Cycle and Windows 11 Style, and Autoscroll has its own installer. See the
-[KWin plugins README](kwin/).
+Everything installs for your user only, into `~/.local`, except Autoscroll,
+which is a compiled KWin plugin and goes into `/usr`.
 
 AUR packages are on the way.
+
+## Releases
+
+Each tool has its own version and its own
+[releases](https://github.com/Kim2091/cachyos-tools/releases), tagged
+`<name>-<version>` (for example `taskmon-1.0.1`). The KWin scripts' releases
+also have a ready-to-install file attached.
 
 ## License
 
