@@ -28,6 +28,15 @@ optional per-box VPN with a kill switch.
 
 ![Boxkeeper showing a box with its own VPN](screenshots/boxkeeper.png)
 
+## [KWin plugins](kwin/)
+
+For KDE Plasma 6:
+
+- **Taskbar Preview Cycle:** Meta+1 … 9 show previews of an app's windows
+  above its taskbar icon and step through them, like on Windows.
+- **Windows 11 Style:** a Windows 11-style Alt+Tab switcher with live window
+  previews.
+
 ## Requirements
 
 Python 3.10+, PyGObject, GTK 4 and libadwaita 1.5+:
@@ -45,7 +54,10 @@ From the AUR, with any AUR helper:
 
 ```sh
 paru -S taskmon gpu-launcher boxkeeper
+paru -S kwin-scripts-taskbar-preview-cycle kwin-switcher-w11-style
 ```
+
+The KWin plugins are also on the KDE Store (**Get New…** in System Settings).
 
 Or from this repo:
 
@@ -54,6 +66,7 @@ git clone https://github.com/Kim2091/cachyos-tools
 cd cachyos-tools
 ./install.sh                      # all three
 ./install.sh taskmon boxkeeper    # or just some
+./install.sh kwin                 # the KWin plugins
 ```
 
 Everything installs for your user only, into `~/.local`, and appears in your
@@ -61,4 +74,5 @@ app menu.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the KWin plugins, which are
+[GPL-2.0-or-later](kwin/LICENSE) like KWin itself.

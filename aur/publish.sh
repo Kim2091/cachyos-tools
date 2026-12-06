@@ -10,7 +10,8 @@
 #   3. run this script
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
-[ $# -gt 0 ] || set -- taskmon gpu-launcher boxkeeper
+[ $# -gt 0 ] || set -- taskmon gpu-launcher boxkeeper \
+    kwin-scripts-taskbar-preview-cycle kwin-switcher-w11-style
 
 for pkg in "$@"; do
     [ -f "$here/$pkg/PKGBUILD" ] || { echo "no PKGBUILD for $pkg" >&2; exit 1; }

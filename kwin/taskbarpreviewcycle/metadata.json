@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "taskbarpreviewcycle",
+        "Name": "Taskbar Preview Cycle",
+        "Description": "Meta+1..9 open taskbar entries like on Windows: with several windows of an app, shows their previews and steps through them on each press.",
+        "Icon": "preferences-system-windows",
+        "License": "GPL-2.0-or-later",
+        "Authors": [{ "Name": "Kim2091" }],
+        "Version": "1.0.0",
+        "Website": "https://github.com/Kim2091/cachyos-tools"
+    },
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

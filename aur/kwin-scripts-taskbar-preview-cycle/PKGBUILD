@@ -1,0 +1,19 @@
+# Maintainer: Kim2091 <https://github.com/Kim2091>
+pkgname=kwin-scripts-taskbar-preview-cycle
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="KWin script: Meta+1..9 show previews of an app's windows and step through them, like Windows"
+arch=('any')
+url="https://github.com/Kim2091/cachyos-tools"
+license=('GPL-2.0-or-later')
+depends=('kwin>=6')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    cd "cachyos-tools-$pkgname-$pkgver/kwin"
+    local dest="$pkgdir/usr/share/kwin/scripts/taskbarpreviewcycle"
+    install -Dm644 taskbarpreviewcycle/metadata.json "$dest/metadata.json"
+    install -Dm644 taskbarpreviewcycle/contents/ui/main.qml "$dest/contents/ui/main.qml"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

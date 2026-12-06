@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Id": "w11_style",
+        "Name": "Windows 11 Style",
+        "Description": "Windows 11-style task switcher: a row of window previews with icon and title above each",
+        "Icon": "preferences-system-windows-switcher-thumbnail-grid",
+        "License": "GPL-2.0-or-later",
+        "Authors": [{ "Name": "Kim2091" }],
+        "Version": "1.0.0",
+        "Website": "https://github.com/Kim2091/cachyos-tools"
+    },
+    "X-Plasma-API": "declarativeappletscript"
+}

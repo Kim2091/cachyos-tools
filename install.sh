@@ -2,6 +2,7 @@
 # Installs the tools for the current user (no root needed).
 #   ./install.sh                  all of them
 #   ./install.sh taskmon boxkeeper   just these
+#   ./install.sh kwin             the KWin plugins (not part of "all")
 set -e
 cd "$(dirname "$0")"
 [ $# -gt 0 ] || set -- taskmon gpu-launcher boxkeeper
@@ -16,7 +17,14 @@ for tool in "$@"; do
             echo "Installed to $HOME/.local/bin/taskmon" ;;
         gpu-launcher) ./gpu-launcher/install.sh ;;
         boxkeeper) ./boxkeeper/install.sh ;;
-        *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper)" >&2; exit 1 ;;
+        kwin)
+            # -u upgrades an existing copy, -i installs a new one.
+            kpackagetool6 -t KWin/Script -u kwin/taskbarpreviewcycle >/dev/null 2>&1 ||
+                kpackagetool6 -t KWin/Script -i kwin/taskbarpreviewcycle
+            kpackagetool6 -t KWin/WindowSwitcher -u kwin/w11_style >/dev/null 2>&1 ||
+                kpackagetool6 -t KWin/WindowSwitcher -i kwin/w11_style
+            echo "Installed the KWin plugins; see kwin/README.md to turn them on" ;;
+        *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, kwin)" >&2; exit 1 ;;
     esac
 done
 command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
