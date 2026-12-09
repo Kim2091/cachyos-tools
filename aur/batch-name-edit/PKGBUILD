@@ -11,7 +11,7 @@ makedepends=('python-build' 'python-installer' 'python-hatchling')
 checkdepends=('python-pytest' 'python-hypothesis' 'python-pytest-qt')
 optdepends=('dolphin: right-click menu entries')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('0ba4069d5e5c80e7d9a57cfd39ca254eae5eba0bcfaef3af7eb7f1b79ea1f4e3')
 
 build() {
     cd "cachyos-tools-$pkgname-$pkgver/$pkgname"
