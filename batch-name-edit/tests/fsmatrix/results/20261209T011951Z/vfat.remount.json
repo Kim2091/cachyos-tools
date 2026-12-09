@@ -1,0 +1,23 @@
+{
+  "before": {
+    "file": 2540352,
+    "dir": 2540353,
+    "fsid": "0000000000000705",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:5",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat",
+      "fstype": "vfat",
+      "source": "/dev/loop5",
+      "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro"
+    }
+  },
+  "after": {
+    "file": 2540356,
+    "dir": 2540357,
+    "fsid": "0000000000000705"
+  },
+  "inode_stable": false,
+  "fsid_stable": true
+}

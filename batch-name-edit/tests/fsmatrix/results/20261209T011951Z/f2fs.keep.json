@@ -1,0 +1,14 @@
+{
+  "file": 19,
+  "dir": 20,
+  "fsid": "0000000000000703",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:3",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs",
+    "fstype": "f2fs",
+    "source": "/dev/loop3",
+    "options": "rw,relatime,rw,lazytime,background_gc=on,nogc_merge,discard,discard_unit=block,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,barrier,extent_cache,mode=adaptive,active_logs=6,alloc_mode=reuse,checkpoint_merge,fsync_mode=posix,memory=normal,errors=continue,lookup_mode=perf"
+  }
+}

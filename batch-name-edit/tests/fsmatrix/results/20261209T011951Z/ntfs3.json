@@ -1,0 +1,108 @@
+{
+  "label": "ntfs3",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3/probe",
+  "time": "2026-12-09T01:19:53Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:8",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3",
+    "fstype": "ntfs3",
+    "source": "/dev/loop8",
+    "options": "rw,relatime,rw,uid=1000,gid=1000,dmask=0022,fmask=0022,acl,iocharset=utf8,prealloc,ads"
+  },
+  "fsid": "6b58bae830bb46b2",
+  "name_max_pathconf": 255,
+  "m1_noreplace_existing": {
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "hardlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "symlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": false,
+    "getflags": "0x00000000",
+    "casefold_flag": false,
+    "direct_case_only_rename": "OK(0)",
+    "listing_after": [
+      "bne-probe-CASE.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 28,
+    "dir": 30,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": true
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "backslash": {
+      "created": true,
+      "stored_exact": true
+    },
+    "question": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": true,
+      "stored_exact": true
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "6B58BAE830BB46B2",
+    "fsid": "6b58bae830bb46b2",
+    "source": "/dev/loop8"
+  },
+  "state_for_recheck": {}
+}

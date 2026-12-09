@@ -1,0 +1,104 @@
+{
+  "label": "exfat",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat/probe",
+  "time": "2026-12-09T01:19:52Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:7",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat",
+    "fstype": "exfat",
+    "source": "/dev/loop7",
+    "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro"
+  },
+  "fsid": "0000000000000707",
+  "name_max_pathconf": 1530,
+  "m1_noreplace_existing": {
+    "hardlink": {
+      "skipped": "EPERM"
+    },
+    "symlink": {
+      "skipped": "EPERM"
+    },
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": true,
+    "getflags": "0x40000000",
+    "casefold_flag": true,
+    "direct_case_only_rename": "EEXIST",
+    "listing_after": [
+      "bne-probe-Case.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 2540370,
+    "dir": 2540372,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": false
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "backslash": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "question": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": true,
+      "stored_exact": true
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "EF19-BCB8",
+    "fsid": "0000000000000707",
+    "source": "/dev/loop7"
+  },
+  "state_for_recheck": {}
+}

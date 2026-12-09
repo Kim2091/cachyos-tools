@@ -1,0 +1,23 @@
+{
+  "before": {
+    "file": 132,
+    "dir": 655488,
+    "fsid": "0000000000000702",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:2",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs",
+      "fstype": "xfs",
+      "source": "/dev/loop2",
+      "options": "rw,relatime,rw,inode64,logbufs=8,logbsize=32k,noquota"
+    }
+  },
+  "after": {
+    "file": 132,
+    "dir": 655488,
+    "fsid": "0000000000000702"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}

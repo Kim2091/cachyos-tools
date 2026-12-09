@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Batch Name Edit app icon: original artwork (three name tags; the middle one being renamed). GPL-3.0-or-later. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d8fd1"/>
+      <stop offset="1" stop-color="#2468a8"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="url(#bg)"/>
+  <!-- three name rows -->
+  <rect x="12" y="14" width="40" height="9" rx="3" fill="#ffffff" opacity="0.55"/>
+  <rect x="12" y="27.5" width="40" height="9" rx="3" fill="#ffffff"/>
+  <rect x="12" y="41" width="40" height="9" rx="3" fill="#ffffff" opacity="0.55"/>
+  <!-- old text -> new text on the middle row -->
+  <rect x="15.5" y="30.5" width="10" height="3" rx="1.5" fill="#9aa7b4"/>
+  <path d="M28 32 h6 m-2.5 -3 l3 3 l-3 3" fill="none" stroke="#2468a8" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="37" y="30.5" width="11.5" height="3" rx="1.5" fill="#2e9d5b"/>
+  <!-- text lines on the other rows -->
+  <rect x="15.5" y="17" width="16" height="3" rx="1.5" fill="#2468a8" opacity="0.5"/>
+  <rect x="15.5" y="44" width="12" height="3" rx="1.5" fill="#2468a8" opacity="0.5"/>
+</svg>

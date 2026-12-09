@@ -1,0 +1,57 @@
+.TH BATCH-NAME-EDIT 1 "December 2026" "Batch Name Edit 1.0" "User Commands"
+.SH NAME
+batch-name-edit \- rename many files and folders safely, with preview, undo and recovery
+.SH SYNOPSIS
+.B batch-name-edit
+.RI [ FOLDER ]
+.br
+.B batch-name-edit
+.B \-\-folder
+.I FOLDER
+.br
+.B batch-name-edit
+.B \-\-items
+.IR PATH ...
+.SH DESCRIPTION
+Opens the Batch Name Edit window. Pick items, set up rename steps, check every new name in the
+preview, and rename. Every batch is journalled first, so it can be undone later and finished or
+put back after a crash.
+.PP
+Only one window runs at a time: a second invocation passes its folder or items to the running
+window and exits. While a batch is running, that window refuses new requests.
+.PP
+If a batch was interrupted, the window shows it first and asks what to do with it.
+.SH OPTIONS
+.TP
+.IR FOLDER ", " \fB\-\-folder\fR " " FOLDER
+List this folder. Nothing is selected.
+.TP
+.BR \-\-items " " \fIPATH\fR ...
+List exactly these items, selected. They may be in different folders.
+.PP
+Other options are passed to Qt (for example
+.BR \-platform ).
+.SH FILES
+.TP
+.I $XDG_STATE_HOME/batch-name-edit/journal/
+Journals: history, undo and recovery (default
+.IR ~/.local/state ).
+.TP
+.I $XDG_DATA_HOME/batch-name-edit/presets/
+Saved presets (default
+.IR ~/.local/share ).
+.TP
+.I $XDG_CONFIG_HOME/batch-name-edit/settings.json
+Window layout and recent folders and masks (default
+.IR ~/.config ).
+.PP
+Removing the package leaves these files in place.
+.SH EXIT STATUS
+0 when the window closes normally or the request went to a running window; 1 when run as root
+or when the running window refused the request.
+.SH NOTES
+The program refuses to run as root.
+The user guide, the safety model and the recovery guide (readable without the program) are in
+.IR /usr/share/doc/batch-name-edit/ .
+.SH SEE ALSO
+.BR batch-name-edit-cli (1)

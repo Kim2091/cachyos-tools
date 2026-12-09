@@ -1,14 +1,14 @@
 #!/bin/sh
 # Installs the tools. Everything except autoscroll is for your user only
 # (into ~/.local); autoscroll is system-wide and asks for sudo.
-#   ./install.sh                     the three apps
+#   ./install.sh                     the four apps
 #   ./install.sh taskmon boxkeeper   just these
 #   ./install.sh kwin                Taskbar Preview Cycle + Windows 11 Style
 #   ./install.sh autoscroll          the Autoscroll KWin plugin
 # Remove them again with ./uninstall.sh and the same names.
 set -e
 cd "$(dirname "$0")"
-[ $# -gt 0 ] || set -- taskmon gpu-launcher boxkeeper
+[ $# -gt 0 ] || set -- taskmon gpu-launcher boxkeeper batch-name-edit
 
 for tool in "$@"; do
     case $tool in
@@ -20,6 +20,7 @@ for tool in "$@"; do
             echo "Installed to $HOME/.local/bin/taskmon" ;;
         gpu-launcher) ./gpu-launcher/install.sh ;;
         boxkeeper) ./boxkeeper/install.sh ;;
+        batch-name-edit) ./batch-name-edit/install.sh ;;
         kwin)
             # -u upgrades an existing copy, -i installs a new one.
             kpackagetool6 -t KWin/Script -u kwin/taskbarpreviewcycle >/dev/null 2>&1 ||
@@ -28,7 +29,7 @@ for tool in "$@"; do
                 kpackagetool6 -t KWin/WindowSwitcher -i kwin/w11_style
             echo "Installed the KWin plugins; see kwin/README.md to turn them on" ;;
         autoscroll) sudo ./kwin/autoscroll/install.sh ;;
-        *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, kwin, autoscroll)" >&2
+        *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, batch-name-edit, kwin, autoscroll)" >&2
            exit 1 ;;
     esac
 done

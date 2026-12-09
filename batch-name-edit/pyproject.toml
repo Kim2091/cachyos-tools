@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "batch-name-edit"
+version = "1.0.0"
+description = "A safe bulk file and folder renamer for Linux"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["regex", "PySide6"]
+
+[project.optional-dependencies]
+test = ["pytest", "hypothesis", "pytest-qt"]
+
+[project.scripts]
+batch-name-edit-cli = "batch_name_edit.cli.main:main"
+
+[project.gui-scripts]
+batch-name-edit = "batch_name_edit.gui.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/batch_name_edit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+markers = [
+    "realfs: touches a real filesystem (tmpfs or the home filesystem)",
+    "slow: long-running test",
+]

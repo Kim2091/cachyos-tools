@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Batch Name Edit
+GenericName=Bulk Renamer
+Comment=Rename many files and folders safely, with a preview and undo
+Exec=batch-name-edit %f
+Icon=batch-name-edit
+Terminal=false
+Categories=Utility;FileTools;Qt;
+MimeType=inode/directory;
+Keywords=rename;bulk;batch;files;folders;
+StartupWMClass=batch-name-edit

@@ -4,8 +4,9 @@
 [![Support me on Patreon](https://img.shields.io/badge/Patreon-Support%20me-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/c/sparkles1)
 
 Small desktop apps and KDE Plasma add-ons for Linux, made on CachyOS. The
-apps are GTK 4 / libadwaita, written in Python, and work on other Arch-based
-distros too (Task Monitor and GPU Launcher on any Linux).
+apps are written in Python (GTK 4 / libadwaita, and Qt 6 for Batch Name Edit)
+and work on other Arch-based distros too (Task Monitor, GPU Launcher and Batch
+Name Edit on any Linux).
 
 ## [Task Monitor](taskmon/)
 
@@ -28,6 +29,14 @@ optional per-box VPN with a kill switch.
 
 ![Boxkeeper showing a box with its own VPN](screenshots/boxkeeper.png)
 
+## [Batch Name Edit](batch-name-edit/)
+
+Renames many files and folders at once, with a preview of every new name, undo,
+and recovery after a crash. It never overwrites or deletes anything. Qt 6, with
+Dolphin right-click entries and a command-line tool.
+
+![Batch Name Edit](screenshots/batch-name-edit.png)
+
 ## [KWin plugins](kwin/)
 
 For KDE Plasma 6:
@@ -41,30 +50,30 @@ For KDE Plasma 6:
 
 ## Requirements
 
-The three apps need Python 3.10+, PyGObject, GTK 4 and libadwaita (1.6+ for
-Boxkeeper):
+Task Monitor, GPU Launcher and Boxkeeper need Python 3.10+, PyGObject, GTK 4
+and libadwaita (1.6+ for Boxkeeper):
 
 ```sh
 sudo pacman -S --needed python-gobject gtk4 libadwaita
 ```
 
 Each tool's README lists anything else it needs (Task Monitor needs
-`python-psutil`; Boxkeeper needs `distrobox` and `podman`; Autoscroll needs
-build tools).
+`python-psutil`; Boxkeeper needs `distrobox` and `podman`; Batch Name Edit
+needs Python 3.12+, `pyside6` and `python-regex`; Autoscroll needs build tools).
 
 ## Install
 
 ```sh
 git clone https://github.com/Kim2091/cachyos-tools
 cd cachyos-tools
-./install.sh                      # the three apps
+./install.sh                      # the four apps
 ./install.sh taskmon boxkeeper    # or just some
 ./install.sh kwin                 # Taskbar Preview Cycle + Windows 11 Style
 ./install.sh autoscroll           # Autoscroll (asks for your password)
 ```
 
-Remove any of them with `./uninstall.sh` and the same names. Your settings and
-Boxkeeper's boxes are kept.
+Remove any of them with `./uninstall.sh` and the same names. Your settings,
+Boxkeeper's boxes and Batch Name Edit's history and presets are kept.
 
 Everything installs for your user only, into `~/.local`, except Autoscroll,
 which is a compiled KWin plugin and goes into `/usr`.

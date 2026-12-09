@@ -1,0 +1,108 @@
+{
+  "label": "tmpfs",
+  "dir": "/tmp/claude-1000/probe-tmpfs",
+  "time": "2026-12-09T01:11:15Z",
+  "mount": {
+    "mount_id": 166,
+    "majmin": "0:60",
+    "root": "/",
+    "mountpoint": "/tmp",
+    "fstype": "tmpfs",
+    "source": "tmpfs",
+    "options": "rw,noatime,rw,inode64,huge=advise"
+  },
+  "fsid": "1a4c8347209c1d2b",
+  "name_max_pathconf": 255,
+  "m1_noreplace_existing": {
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "hardlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "symlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": false,
+    "getflags": "0x00000000",
+    "casefold_flag": false,
+    "direct_case_only_rename": "OK(0)",
+    "listing_after": [
+      "bne-probe-CASE.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 1560761,
+    "dir": 1560763,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": true
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": true,
+      "stored_exact": true
+    },
+    "backslash": {
+      "created": true,
+      "stored_exact": true
+    },
+    "question": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": null,
+    "fsid": "1a4c8347209c1d2b",
+    "source": "tmpfs"
+  },
+  "state_for_recheck": {}
+}

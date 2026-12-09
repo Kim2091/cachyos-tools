@@ -1,0 +1,14 @@
+{
+  "file": 272,
+  "dir": 273,
+  "fsid": "e778c7326b46da10",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "0:159",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs",
+    "fstype": "btrfs",
+    "source": "/dev/loop4",
+    "options": "rw,relatime,rw,ssd,discard=async,space_cache=v2,subvolid=5,subvol=/"
+  }
+}

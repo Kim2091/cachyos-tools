@@ -1,0 +1,169 @@
+.TH BATCH-NAME-EDIT-CLI 1 "December 2026" "Batch Name Edit 1.0" "User Commands"
+.SH NAME
+batch-name-edit-cli \- rename many files and folders safely, with preview, undo and recovery
+.SH SYNOPSIS
+.B batch-name-edit-cli preview
+.RI [ ITEMS ...|\fB\-\-in\fR " DIR " [ \fB\-r\fR ] " " [ \fB\-\-mask\fR " GLOB" ] " " [ \fB\-\-files\fR | \fB\-\-folders\fR | \fB\-\-both\fR ]]
+.RB ( \-\-recipe
+.IR FILE " | " \fB\-\-step\fR " KIND:key=val,... ...)"
+.RB [ \-\-json ]
+.br
+.B batch-name-edit-cli rename
+.RI "(same selection and steps)"
+.RB [ \-\-yes ]
+.RB [ \-\-on\-error " rollback|stop]"
+.RB [ \-\-ack
+.IR CODE ,...]
+.br
+.B batch-name-edit-cli pairs
+.I FILE
+.RB [ \-\-yes ]
+.br
+.B batch-name-edit-cli history
+.RB [ \-\-json ]
+.br
+.B batch-name-edit-cli undo
+.RI [ BATCH ]
+.RB [ \-\-yes ]
+.RB [ \-\-only\-matching ]
+.br
+.B batch-name-edit-cli recover
+.RI [ BATCH ]
+.RB [ \-\-list | \-\-rollback | \-\-finish | \-\-restore\-safe | \-\-set\-aside ]
+.br
+.B batch-name-edit-cli journal show
+.I BATCH
+.br
+.B batch-name-edit-cli journal export-sh
+.I BATCH
+.RB [ \-\-undo ]
+.br
+.B batch-name-edit-cli fs-check
+.I PATH
+.SH DESCRIPTION
+Renames files and folders by a recipe of steps (replace, regex, case, numbering, dates and
+more), by a list of old and new names, or both. It never overwrites anything: every rename is
+done with the kernel's no-replace rename, only on filesystems measured to honour it, and only
+after the whole batch was checked. Every batch is written to a journal first, so it can be
+undone later and finished or put back after a crash or power cut.
+.PP
+The paths given on the command line
+.B are
+the selection. With
+.B \-\-in
+.IR DIR ,
+the entries of
+.I DIR
+are selected (files only unless
+.B \-\-folders
+or
+.B \-\-both
+is given). With neither, nothing is selected: the command never defaults to "everything here".
+.SH COMMANDS
+.TP
+.B preview
+Show the new name of every selected item, with errors and warnings. Changes nothing.
+.TP
+.B rename
+Show the preview, ask, and rename. Without a terminal to ask on it refuses unless
+.B \-\-yes
+is given. Warnings that need consent (for example a name that becomes hidden) are named by a
+code and need
+.BR \-\-ack .
+.TP
+.B pairs
+Rename from a file of old and new names: CSV, or one
+.I old|new
+or tab-separated pair per line. Old names may be absolute paths or names in the current folder.
+.TP
+.B history
+List past batches, newest first, with what undid what.
+.TP
+.B undo
+Undo a batch (default: the newest one that is not undone yet). Undoing an undo is redo. Every
+item must still be where the batch left it, unchanged; otherwise undo refuses and says which
+items changed, and
+.B \-\-only\-matching
+undoes the others. Half a swap is never undone.
+.TP
+.B recover
+After a crash, kill or power cut, show where every item of the interrupted batch is
+.RB ( \-\-list ),
+then put back the part that was done
+.RB ( \-\-rollback ),
+finish the rename
+.RB ( \-\-finish ),
+put back only what can be put back safely
+.RB ( \-\-restore\-safe ),
+or leave it for later
+.RB ( \-\-set\-aside ).
+While an interrupted batch is unresolved and not set aside, no new batch or undo starts.
+.TP
+.B journal export\-sh
+Print the batch (or with
+.B \-\-undo
+its undo) as plain
+.B mv \-nT
+commands, for checking or doing it by hand. The script stops at the first step that did not happen.
+.TP
+.B fs\-check
+Say whether the filesystem holding
+.I PATH
+is supported, and how it treats names, case and identity.
+.SH STEPS
+.B \-\-step
+takes
+.IR KIND:key=value,key=value
+(use
+.B \e,
+for a comma inside a value; values that are valid JSON are read as JSON) or
+.IR KIND:{json} .
+Kinds: regex, name, replace, translate, case, remove, move, add, date, folder, numbering,
+extension, unicode, dupsuffix. Steps always run in this fixed order.
+.SH EXIT STATUS
+.TP
+.B 0
+Done (or nothing to do).
+.TP
+.B 1
+Usage error.
+.TP
+.B 2
+Errors in the preview, a refused undo, or the checks before the first rename failed. Nothing was touched.
+.TP
+.B 3
+A rename failed and the whole batch was put back: the disk is as it was.
+.TP
+.B 4
+Stopped or interrupted part-way; see
+.BR "recover \-\-list" .
+.TP
+.B 5
+Refused: an interrupted batch must be resolved or set aside first.
+.SH FILES
+.TP
+.I $XDG_STATE_HOME/batch-name-edit/journal/
+One journal per batch (default
+.IR ~/.local/state ).
+Kept for 90 days or the newest 500 batches, whichever keeps more; interrupted batches are never removed.
+.TP
+.I $XDG_DATA_HOME/batch-name-edit/presets/
+Saved recipes.
+.SH SAFETY
+Only the selected items are ever renamed. Nothing is overwritten, deleted or copied. A file that
+is not positively identified as an item of the batch is never moved. Folders are renamed after
+their contents. Swaps and cycles go through one temporary name,
+.IR batch-name-edit-tmp-* ,
+at a time. Hidden folders in your home folder, system folders and the program's own files are protected.
+.SH EXAMPLES
+.nf
+batch-name-edit-cli preview --in ~/Pictures/trip --mask '*.JPG' --step extension:mode=lower
+batch-name-edit-cli rename IMG_0001.jpg IMG_0002.jpg --step 'numbering:mode=suffix,start=1,pad=3'
+batch-name-edit-cli pairs renames.csv --yes
+batch-name-edit-cli undo
+batch-name-edit-cli recover --list
+.fi
+.SH SEE ALSO
+.BR mv (1),
+.BR rename (2),
+.BR batch-name-edit (1)

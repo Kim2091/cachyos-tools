@@ -1,0 +1,234 @@
+Batch Name Edit filesystem probe, 20261209T035957Z, kernel 7.3.7-2-cachyos
+sudo will ask for your password once.
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4.img
+  truncate -s 256M /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4.img
+  mkfs.ext4 -q -F /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4.img
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4.img
+  -> /dev/loop0
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
++ sudo mount -t ext4 /dev/loop0 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
++ sudo chown 1000:1000 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4/e2e
+== e2e ext4: main
+............sssssss                                                      [100%]
+12 passed, 7 skipped in 3.55s
+== e2e ext4: prep-remount
+ssssssssssss.ssssss                                                      [100%]
+1 passed, 18 skipped in 0.52s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
++ sudo mount -t ext4 /dev/loop0 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
+== e2e ext4: post-remount
+sssssssssssss.sssss                                                      [100%]
+1 passed, 18 skipped in 0.51s
+== e2e ext4: immutable-setup
+sssssssssssssssss.s                                                      [100%]
+1 passed, 18 skipped in 0.33s
++ sudo chattr +i /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4/e2e/immutable/b
+== e2e ext4: immutable-check
+ssssssssssssssssss.                                                      [100%]
+1 passed, 18 skipped in 0.38s
++ sudo chattr -i /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4/e2e/immutable/b
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4cf.img
+  truncate -s 256M /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4cf.img
+  mkfs.ext4 -q -F -O casefold /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4cf.img
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4cf.img
+  -> /dev/loop1
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf
++ sudo mount -t ext4 /dev/loop1 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf
++ sudo chown 1000:1000 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf/cf
+  chattr +F /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf/cf
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf/cf/e2e
+== e2e ext4-casefold: main
+............sssssss                                                      [100%]
+12 passed, 7 skipped in 3.70s
+== e2e ext4-casefold: prep-remount
+ssssssssssss.ssssss                                                      [100%]
+1 passed, 18 skipped in 0.56s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf
++ sudo mount -t ext4 /dev/loop1 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf
+== e2e ext4-casefold: post-remount
+sssssssssssss.sssss                                                      [100%]
+1 passed, 18 skipped in 0.51s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/xfs.img
+  truncate -s 512M /home/user/.cache/batch-name-edit-tests/fsmatrix/xfs.img
+  mkfs.xfs -q -f /home/user/.cache/batch-name-edit-tests/fsmatrix/xfs.img
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/xfs.img
+  -> /dev/loop2
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
++ sudo mount -t xfs /dev/loop2 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
++ sudo chown 1000:1000 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs/e2e
+== e2e xfs: main
+............sssssss                                                      [100%]
+12 passed, 7 skipped in 3.71s
+== e2e xfs: prep-remount
+ssssssssssss.ssssss                                                      [100%]
+1 passed, 18 skipped in 0.57s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
++ sudo mount -t xfs /dev/loop2 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
+== e2e xfs: post-remount
+sssssssssssss.sssss                                                      [100%]
+1 passed, 18 skipped in 0.51s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/f2fs.img
+  truncate -s 256M /home/user/.cache/batch-name-edit-tests/fsmatrix/f2fs.img
+  mkfs.f2fs -q -f /home/user/.cache/batch-name-edit-tests/fsmatrix/f2fs.img
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/f2fs.img
+  -> /dev/loop3
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
++ sudo mount -t f2fs /dev/loop3 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
++ sudo chown 1000:1000 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs/e2e
+== e2e f2fs: main
+............sssssss                                                      [100%]
+12 passed, 7 skipped in 3.49s
+== e2e f2fs: prep-remount
+ssssssssssss.ssssss                                                      [100%]
+1 passed, 18 skipped in 0.55s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
++ sudo mount -t f2fs /dev/loop3 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
+== e2e f2fs: post-remount
+sssssssssssss.sssss                                                      [100%]
+1 passed, 18 skipped in 0.51s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/btrfs.img
+  truncate -s 512M /home/user/.cache/batch-name-edit-tests/fsmatrix/btrfs.img
+  mkfs.btrfs -q -f /home/user/.cache/batch-name-edit-tests/fsmatrix/btrfs.img
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/btrfs.img
+  -> /dev/loop4
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
++ sudo mount -t btrfs /dev/loop4 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
++ sudo chown 1000:1000 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
+  btrfs subvolume create /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1
+Create subvolume '/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1'
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1/e2e
+== e2e btrfs: main
+............sssssss                                                      [100%]
+12 passed, 7 skipped in 3.43s
+== e2e btrfs: prep-remount
+ssssssssssss.ssssss                                                      [100%]
+1 passed, 18 skipped in 0.55s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
++ sudo mount -t btrfs /dev/loop4 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
+== e2e btrfs: post-remount
+sssssssssssss.sssss                                                      [100%]
+1 passed, 18 skipped in 0.51s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatA.img
+  truncate -s 128M /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatA.img
+  mkfs.vfat -F 32 -n BNEA /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatA.img
+mkfs.fat 4.2 (2021-01-31)
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatB.img
+  truncate -s 128M /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatB.img
+  mkfs.vfat -F 32 -n BNEB /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatB.img
+mkfs.fat 4.2 (2021-01-31)
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatA.img
+  -> /dev/loop5
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatB.img
+  -> /dev/loop6
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
++ sudo mount -t vfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop5 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/e2e
+== e2e vfat-A: main
+..........s.sssssss                                                      [100%]
+11 passed, 8 skipped in 3.99s
+== e2e vfat-A: prep-remount
+ssssssssssss.ssssss                                                      [100%]
+1 passed, 18 skipped in 0.65s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
++ sudo mount -t vfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop5 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
+== e2e vfat-A: post-remount
+sssssssssssss.sssss                                                      [100%]
+1 passed, 18 skipped in 0.61s
+== e2e vfat-A: prep-wrongvol
+ssssssssssssss.ssss                                                      [100%]
+1 passed, 18 skipped in 0.60s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
++ sudo mount -t vfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop6 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/e2e
+== e2e vfat-A: post-wrongvol
+sssssssssssssss.sss                                                      [100%]
+1 passed, 18 skipped in 0.41s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
++ sudo mount -t vfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop5 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
+== e2e vfat-A: post-rightvol
+ssssssssssssssss.ss                                                      [100%]
+1 passed, 18 skipped in 0.53s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/exfat.img
+  truncate -s 128M /home/user/.cache/batch-name-edit-tests/fsmatrix/exfat.img
+  mkfs.exfat /home/user/.cache/batch-name-edit-tests/fsmatrix/exfat.img
+exfatprogs version : 1.4.5 (2026-11-18)
+Partition table: none
+Zeroing out 65536 bytes: done
+Creating exFAT filesystem(/home/user/.cache/batch-name-edit-tests/fsmatrix/exfat.img, cluster size=4096)
+
+Writing volume boot record: done
+Writing backup volume boot record: done
+Fat table creation: done
+Allocation bitmap creation: done
+Upcase table creation: done
+Writing root directory entry: done
+Filesystem UUID: FBF9-F262
+Synchronizing...
+
+exFAT format complete!
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/exfat.img
+  -> /dev/loop7
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat
++ sudo mount -t exfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop7 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat/e2e
+== e2e exfat: main
+..........s.sssssss                                                      [100%]
+11 passed, 8 skipped in 3.83s
+== e2e exfat: prep-remount
+ssssssssssss.ssssss                                                      [100%]
+1 passed, 18 skipped in 0.61s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat
++ sudo mount -t exfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop7 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat
+== e2e exfat: post-remount
+sssssssssssss.sssss                                                      [100%]
+1 passed, 18 skipped in 0.58s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img
+  truncate -s 128M /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img
+  /usr/bin/mkfs.ntfs -q -F -f /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img
+/home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img is not a block device.
+mkntfs forced anyway.
+The sector size was not specified for /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img and it could not be obtained automatically.  It has been set to 512 bytes.
+The partition start sector was not specified for /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img and it could not be obtained automatically.  It has been set to 0.
+The number of sectors per track was not specified for /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img and it could not be obtained automatically.  It has been set to 0.
+The number of heads was not specified for /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img and it could not be obtained automatically.  It has been set to 0.
+To boot from a device, Windows needs the 'partition start sector', the 'sectors per track' and the 'number of heads' to be set.
+Windows will not be able to boot from this device.
++ sudo modprobe ntfs3
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img
+  -> /dev/loop8
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3
++ sudo mount -t ntfs3 -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop8 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3/e2e
+== e2e ntfs3: main
+............sssssss                                                      [100%]
+12 passed, 7 skipped in 3.36s
+== e2e ntfs3: prep-remount
+ssssssssssss.ssssss                                                      [100%]
+1 passed, 18 skipped in 0.53s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3
++ sudo mount -t ntfs3 -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop8 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3
+== e2e ntfs3: post-remount
+sssssssssssss.sssss                                                      [100%]
+1 passed, 18 skipped in 0.50s
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3
+e2e finished: 0 phase(s) failed.
++ sudo losetup -d /dev/loop0
++ sudo losetup -d /dev/loop1
++ sudo losetup -d /dev/loop2
++ sudo losetup -d /dev/loop3
++ sudo losetup -d /dev/loop4
++ sudo losetup -d /dev/loop5
++ sudo losetup -d /dev/loop6
++ sudo losetup -d /dev/loop7
++ sudo losetup -d /dev/loop8

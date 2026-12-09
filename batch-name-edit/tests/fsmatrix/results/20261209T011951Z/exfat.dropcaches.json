@@ -1,0 +1,23 @@
+{
+  "before": {
+    "file": 2540381,
+    "dir": 2540382,
+    "fsid": "0000000000000707",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:7",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat",
+      "fstype": "exfat",
+      "source": "/dev/loop7",
+      "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro"
+    }
+  },
+  "after": {
+    "file": 2540381,
+    "dir": 2540384,
+    "fsid": "0000000000000707"
+  },
+  "inode_stable": false,
+  "fsid_stable": true
+}

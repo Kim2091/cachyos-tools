@@ -1,0 +1,14 @@
+{
+  "file": 32770,
+  "dir": 32771,
+  "fsid": "dd60167ef93fb6cc",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:0",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4",
+    "fstype": "ext4",
+    "source": "/dev/loop0",
+    "options": "rw,relatime,rw"
+  }
+}

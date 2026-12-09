@@ -1,0 +1,1681 @@
+Batch Name Edit filesystem probe, 20261209T011951Z, kernel 7.3.7-2-cachyos
+sudo will ask for your password once.
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4.img
+  truncate -s 256M /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4.img
+  mkfs.ext4 -q -F /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4.img
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4.img
+  -> /dev/loop0
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
++ sudo mount -t ext4 /dev/loop0 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
++ sudo chown 1000:1000 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4/probe
+== ext4: /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4/probe
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py measure /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4/probe --label ext4 --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ext4.json
+{
+  "label": "ext4",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4/probe",
+  "time": "2026-12-09T01:19:51Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:0",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4",
+    "fstype": "ext4",
+    "source": "/dev/loop0",
+    "options": "rw,relatime,rw"
+  },
+  "fsid": "dd60167ef93fb6cc",
+  "name_max_pathconf": 255,
+  "m1_noreplace_existing": {
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "hardlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "symlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": false,
+    "getflags": "0x00080000",
+    "casefold_flag": false,
+    "direct_case_only_rename": "OK(0)",
+    "listing_after": [
+      "bne-probe-CASE.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 32770,
+    "dir": 32772,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": true
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": true,
+      "stored_exact": true
+    },
+    "backslash": {
+      "created": true,
+      "stored_exact": true
+    },
+    "question": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "74b5d4c1-64e9-4d05-b803-eb381aff2dd8",
+    "fsid": "dd60167ef93fb6cc",
+    "source": "/dev/loop0"
+  },
+  "state_for_recheck": {}
+}
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py keep /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4/probe --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ext4.keep.json
+{
+  "file": 32770,
+  "dir": 32771,
+  "fsid": "dd60167ef93fb6cc",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:0",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4",
+    "fstype": "ext4",
+    "source": "/dev/loop0",
+    "options": "rw,relatime,rw"
+  }
+}
++ sudo sysctl -q vm.drop_caches=2
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ext4.keep.json --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ext4.dropcaches.json
+{
+  "before": {
+    "file": 32770,
+    "dir": 32771,
+    "fsid": "dd60167ef93fb6cc",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:0",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4",
+      "fstype": "ext4",
+      "source": "/dev/loop0",
+      "options": "rw,relatime,rw"
+    }
+  },
+  "after": {
+    "file": 32770,
+    "dir": 32771,
+    "fsid": "dd60167ef93fb6cc"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
++ sudo mount -t ext4 /dev/loop0 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ext4.keep.json --cleanup --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ext4.remount.json
+{
+  "before": {
+    "file": 32770,
+    "dir": 32771,
+    "fsid": "dd60167ef93fb6cc",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:0",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4",
+      "fstype": "ext4",
+      "source": "/dev/loop0",
+      "options": "rw,relatime,rw"
+    }
+  },
+  "after": {
+    "file": 32770,
+    "dir": 32771,
+    "fsid": "dd60167ef93fb6cc"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4cf.img
+  truncate -s 256M /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4cf.img
+  mkfs.ext4 -q -F -O casefold /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4cf.img
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/ext4cf.img
+  -> /dev/loop1
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf
++ sudo mount -t ext4 /dev/loop1 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf
++ sudo chown 1000:1000 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf/cf
+  chattr +F /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf/cf
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf/cf/probe-parent
+== ext4-casefold: /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf/cf/probe-parent
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py measure /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf/cf/probe-parent --label ext4-casefold --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ext4-casefold.json
+{
+  "label": "ext4-casefold",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf/cf/probe-parent",
+  "time": "2026-12-09T01:19:51Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:1",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf",
+    "fstype": "ext4",
+    "source": "/dev/loop1",
+    "options": "rw,relatime,rw"
+  },
+  "fsid": "88b2f2628a5fd2c9",
+  "name_max_pathconf": 255,
+  "m1_noreplace_existing": {
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "hardlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "symlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": true,
+    "getflags": "0x40080000",
+    "casefold_flag": true,
+    "direct_case_only_rename": "EEXIST",
+    "listing_after": [
+      "bne-probe-Case.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 32771,
+    "dir": 32773,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": true
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": true,
+      "stored_exact": true
+    },
+    "backslash": {
+      "created": true,
+      "stored_exact": true
+    },
+    "question": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "77e345f2-cc70-4a8a-be31-1a78ae82f802",
+    "fsid": "88b2f2628a5fd2c9",
+    "source": "/dev/loop1"
+  },
+  "state_for_recheck": {}
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ext4cf
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/xfs.img
+  truncate -s 512M /home/user/.cache/batch-name-edit-tests/fsmatrix/xfs.img
+  mkfs.xfs -q -f /home/user/.cache/batch-name-edit-tests/fsmatrix/xfs.img
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/xfs.img
+  -> /dev/loop2
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
++ sudo mount -t xfs /dev/loop2 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
++ sudo chown 1000:1000 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs/probe
+== xfs: /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs/probe
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py measure /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs/probe --label xfs --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/xfs.json
+{
+  "label": "xfs",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs/probe",
+  "time": "2026-12-09T01:19:52Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:2",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs",
+    "fstype": "xfs",
+    "source": "/dev/loop2",
+    "options": "rw,relatime,rw,inode64,logbufs=8,logbsize=32k,noquota"
+  },
+  "fsid": "0000000000000702",
+  "name_max_pathconf": 255,
+  "m1_noreplace_existing": {
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "hardlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "symlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": false,
+    "getflags": "0x00000000",
+    "casefold_flag": false,
+    "direct_case_only_rename": "OK(0)",
+    "listing_after": [
+      "bne-probe-CASE.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 132,
+    "dir": 262272,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": true
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": true,
+      "stored_exact": true
+    },
+    "backslash": {
+      "created": true,
+      "stored_exact": true
+    },
+    "question": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "a86b21ef-6a96-4944-80f2-596ae3c58d59",
+    "fsid": "0000000000000702",
+    "source": "/dev/loop2"
+  },
+  "state_for_recheck": {}
+}
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py keep /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs/probe --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/xfs.keep.json
+{
+  "file": 132,
+  "dir": 655488,
+  "fsid": "0000000000000702",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:2",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs",
+    "fstype": "xfs",
+    "source": "/dev/loop2",
+    "options": "rw,relatime,rw,inode64,logbufs=8,logbsize=32k,noquota"
+  }
+}
++ sudo sysctl -q vm.drop_caches=2
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/xfs.keep.json --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/xfs.dropcaches.json
+{
+  "before": {
+    "file": 132,
+    "dir": 655488,
+    "fsid": "0000000000000702",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:2",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs",
+      "fstype": "xfs",
+      "source": "/dev/loop2",
+      "options": "rw,relatime,rw,inode64,logbufs=8,logbsize=32k,noquota"
+    }
+  },
+  "after": {
+    "file": 132,
+    "dir": 655488,
+    "fsid": "0000000000000702"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
++ sudo mount -t xfs /dev/loop2 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/xfs.keep.json --cleanup --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/xfs.remount.json
+{
+  "before": {
+    "file": 132,
+    "dir": 655488,
+    "fsid": "0000000000000702",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:2",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs",
+      "fstype": "xfs",
+      "source": "/dev/loop2",
+      "options": "rw,relatime,rw,inode64,logbufs=8,logbsize=32k,noquota"
+    }
+  },
+  "after": {
+    "file": 132,
+    "dir": 655488,
+    "fsid": "0000000000000702"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-xfs
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/f2fs.img
+  truncate -s 256M /home/user/.cache/batch-name-edit-tests/fsmatrix/f2fs.img
+  mkfs.f2fs -q -f /home/user/.cache/batch-name-edit-tests/fsmatrix/f2fs.img
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/f2fs.img
+  -> /dev/loop3
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
++ sudo mount -t f2fs /dev/loop3 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
++ sudo chown 1000:1000 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs/probe
+== f2fs: /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs/probe
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py measure /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs/probe --label f2fs --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/f2fs.json
+{
+  "label": "f2fs",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs/probe",
+  "time": "2026-12-09T01:19:52Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:3",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs",
+    "fstype": "f2fs",
+    "source": "/dev/loop3",
+    "options": "rw,relatime,rw,lazytime,background_gc=on,nogc_merge,discard,discard_unit=block,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,barrier,extent_cache,mode=adaptive,active_logs=6,alloc_mode=reuse,checkpoint_merge,fsync_mode=posix,memory=normal,errors=continue,lookup_mode=perf"
+  },
+  "fsid": "0000000000000703",
+  "name_max_pathconf": 255,
+  "m1_noreplace_existing": {
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "hardlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "symlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": false,
+    "getflags": "0x10001000",
+    "casefold_flag": false,
+    "direct_case_only_rename": "OK(0)",
+    "listing_after": [
+      "bne-probe-CASE.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 5,
+    "dir": 7,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": true
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": true,
+      "stored_exact": true
+    },
+    "backslash": {
+      "created": true,
+      "stored_exact": true
+    },
+    "question": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "29ee3113-4723-4ed2-b690-04fbf7cdf417",
+    "fsid": "0000000000000703",
+    "source": "/dev/loop3"
+  },
+  "state_for_recheck": {}
+}
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py keep /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs/probe --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/f2fs.keep.json
+{
+  "file": 19,
+  "dir": 20,
+  "fsid": "0000000000000703",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:3",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs",
+    "fstype": "f2fs",
+    "source": "/dev/loop3",
+    "options": "rw,relatime,rw,lazytime,background_gc=on,nogc_merge,discard,discard_unit=block,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,barrier,extent_cache,mode=adaptive,active_logs=6,alloc_mode=reuse,checkpoint_merge,fsync_mode=posix,memory=normal,errors=continue,lookup_mode=perf"
+  }
+}
++ sudo sysctl -q vm.drop_caches=2
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/f2fs.keep.json --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/f2fs.dropcaches.json
+{
+  "before": {
+    "file": 19,
+    "dir": 20,
+    "fsid": "0000000000000703",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:3",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs",
+      "fstype": "f2fs",
+      "source": "/dev/loop3",
+      "options": "rw,relatime,rw,lazytime,background_gc=on,nogc_merge,discard,discard_unit=block,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,barrier,extent_cache,mode=adaptive,active_logs=6,alloc_mode=reuse,checkpoint_merge,fsync_mode=posix,memory=normal,errors=continue,lookup_mode=perf"
+    }
+  },
+  "after": {
+    "file": 19,
+    "dir": 20,
+    "fsid": "0000000000000703"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
++ sudo mount -t f2fs /dev/loop3 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/f2fs.keep.json --cleanup --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/f2fs.remount.json
+{
+  "before": {
+    "file": 19,
+    "dir": 20,
+    "fsid": "0000000000000703",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:3",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs",
+      "fstype": "f2fs",
+      "source": "/dev/loop3",
+      "options": "rw,relatime,rw,lazytime,background_gc=on,nogc_merge,discard,discard_unit=block,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,barrier,extent_cache,mode=adaptive,active_logs=6,alloc_mode=reuse,checkpoint_merge,fsync_mode=posix,memory=normal,errors=continue,lookup_mode=perf"
+    }
+  },
+  "after": {
+    "file": 19,
+    "dir": 20,
+    "fsid": "0000000000000703"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-f2fs
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/btrfs.img
+  truncate -s 512M /home/user/.cache/batch-name-edit-tests/fsmatrix/btrfs.img
+  mkfs.btrfs -q -f /home/user/.cache/batch-name-edit-tests/fsmatrix/btrfs.img
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/btrfs.img
+  -> /dev/loop4
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
++ sudo mount -t btrfs /dev/loop4 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
++ sudo chown 1000:1000 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
+  btrfs subvolume create /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1
+Create subvolume '/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1'
+  btrfs subvolume create /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv2
+Create subvolume '/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv2'
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1/probe
+== btrfs-sv1: /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1/probe
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py measure /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1/probe --label btrfs-sv1 --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/btrfs-sv1.json
+{
+  "label": "btrfs-sv1",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1/probe",
+  "time": "2026-12-09T01:19:52Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "0:159",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs",
+    "fstype": "btrfs",
+    "source": "/dev/loop4",
+    "options": "rw,relatime,rw,ssd,discard=async,space_cache=v2,subvolid=5,subvol=/"
+  },
+  "fsid": "e778c7326b46da10",
+  "name_max_pathconf": 255,
+  "m1_noreplace_existing": {
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "hardlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "symlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": false,
+    "getflags": "0x00000000",
+    "casefold_flag": false,
+    "direct_case_only_rename": "OK(0)",
+    "listing_after": [
+      "bne-probe-CASE.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 258,
+    "dir": 260,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": true
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": true,
+      "stored_exact": true
+    },
+    "backslash": {
+      "created": true,
+      "stored_exact": true
+    },
+    "question": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "d1233fff-7cb0-425d-ba65-e5ef9bc8846f",
+    "fsid": "e778c7326b46da10",
+    "source": "/dev/loop4"
+  },
+  "state_for_recheck": {}
+}
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv2/probe
+== btrfs-sv2: /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv2/probe
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py measure /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv2/probe --label btrfs-sv2 --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/btrfs-sv2.json
+{
+  "label": "btrfs-sv2",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv2/probe",
+  "time": "2026-12-09T01:19:52Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "0:159",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs",
+    "fstype": "btrfs",
+    "source": "/dev/loop4",
+    "options": "rw,relatime,rw,ssd,discard=async,space_cache=v2,subvolid=5,subvol=/"
+  },
+  "fsid": "e778c7336b46da10",
+  "name_max_pathconf": 255,
+  "m1_noreplace_existing": {
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "hardlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "symlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": false,
+    "getflags": "0x00000000",
+    "casefold_flag": false,
+    "direct_case_only_rename": "OK(0)",
+    "listing_after": [
+      "bne-probe-CASE.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 258,
+    "dir": 260,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": true
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": true,
+      "stored_exact": true
+    },
+    "backslash": {
+      "created": true,
+      "stored_exact": true
+    },
+    "question": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "d1233fff-7cb0-425d-ba65-e5ef9bc8846f",
+    "fsid": "e778c7336b46da10",
+    "source": "/dev/loop4"
+  },
+  "state_for_recheck": {}
+}
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py keep /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1/probe --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/btrfs.keep.json
+{
+  "file": 272,
+  "dir": 273,
+  "fsid": "e778c7326b46da10",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "0:159",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs",
+    "fstype": "btrfs",
+    "source": "/dev/loop4",
+    "options": "rw,relatime,rw,ssd,discard=async,space_cache=v2,subvolid=5,subvol=/"
+  }
+}
++ sudo sysctl -q vm.drop_caches=2
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/btrfs.keep.json --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/btrfs.dropcaches.json
+{
+  "before": {
+    "file": 272,
+    "dir": 273,
+    "fsid": "e778c7326b46da10",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "0:159",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs",
+      "fstype": "btrfs",
+      "source": "/dev/loop4",
+      "options": "rw,relatime,rw,ssd,discard=async,space_cache=v2,subvolid=5,subvol=/"
+    }
+  },
+  "after": {
+    "file": 272,
+    "dir": 273,
+    "fsid": "e778c7326b46da10"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
++ sudo mount -t btrfs /dev/loop4 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs/sv1/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/btrfs.keep.json --cleanup --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/btrfs.remount.json
+{
+  "before": {
+    "file": 272,
+    "dir": 273,
+    "fsid": "e778c7326b46da10",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "0:159",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs",
+      "fstype": "btrfs",
+      "source": "/dev/loop4",
+      "options": "rw,relatime,rw,ssd,discard=async,space_cache=v2,subvolid=5,subvol=/"
+    }
+  },
+  "after": {
+    "file": 272,
+    "dir": 273,
+    "fsid": "e778c7326b46da10"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-btrfs
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatA.img
+  truncate -s 128M /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatA.img
+  mkfs.vfat -F 32 -n BNEA /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatA.img
+mkfs.fat 4.2 (2021-01-31)
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatB.img
+  truncate -s 128M /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatB.img
+  mkfs.vfat -F 32 -n BNEB /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatB.img
+mkfs.fat 4.2 (2021-01-31)
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatA.img
+  -> /dev/loop5
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
++ sudo mount -t vfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop5 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe
+== vfat-A: /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py measure /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe --label vfat-A --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/vfat-A.json
+{
+  "label": "vfat-A",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe",
+  "time": "2026-12-09T01:19:52Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:5",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat",
+    "fstype": "vfat",
+    "source": "/dev/loop5",
+    "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro"
+  },
+  "fsid": "0000000000000705",
+  "name_max_pathconf": 1530,
+  "m1_noreplace_existing": {
+    "hardlink": {
+      "skipped": "EPERM"
+    },
+    "symlink": {
+      "skipped": "EPERM"
+    },
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": true,
+    "getflags": "0x40000000",
+    "casefold_flag": true,
+    "direct_case_only_rename": "EEXIST",
+    "listing_after": [
+      "bne-probe-Case.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 2540342,
+    "dir": 2540344,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": false
+    },
+    "trailing_space": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "backslash": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "question": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": true,
+      "stored_exact": true
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "CB8A-0873",
+    "fsid": "0000000000000705",
+    "source": "/dev/loop5"
+  },
+  "state_for_recheck": {}
+}
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py keep /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/vfat.keep.json
+{
+  "file": 2540352,
+  "dir": 2540353,
+  "fsid": "0000000000000705",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:5",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat",
+    "fstype": "vfat",
+    "source": "/dev/loop5",
+    "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro"
+  }
+}
++ sudo sysctl -q vm.drop_caches=2
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/vfat.keep.json --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/vfat.dropcaches.json
+{
+  "before": {
+    "file": 2540352,
+    "dir": 2540353,
+    "fsid": "0000000000000705",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:5",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat",
+      "fstype": "vfat",
+      "source": "/dev/loop5",
+      "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro"
+    }
+  },
+  "after": {
+    "file": 2540352,
+    "dir": 2540354,
+    "fsid": "0000000000000705"
+  },
+  "inode_stable": false,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
++ sudo mount -t vfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop5 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/vfat.keep.json --cleanup --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/vfat.remount.json
+{
+  "before": {
+    "file": 2540352,
+    "dir": 2540353,
+    "fsid": "0000000000000705",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:5",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat",
+      "fstype": "vfat",
+      "source": "/dev/loop5",
+      "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro"
+    }
+  },
+  "after": {
+    "file": 2540356,
+    "dir": 2540357,
+    "fsid": "0000000000000705"
+  },
+  "inode_stable": false,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/vfatB.img
+  -> /dev/loop6
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
++ sudo mount -t vfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop6 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe
+== vfat-B: /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py measure /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe --label vfat-B --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/vfat-B.json
+{
+  "label": "vfat-B",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat/probe",
+  "time": "2026-12-09T01:19:52Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:6",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat",
+    "fstype": "vfat",
+    "source": "/dev/loop6",
+    "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro"
+  },
+  "fsid": "0000000000000706",
+  "name_max_pathconf": 1530,
+  "m1_noreplace_existing": {
+    "hardlink": {
+      "skipped": "EPERM"
+    },
+    "symlink": {
+      "skipped": "EPERM"
+    },
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": true,
+    "getflags": "0x40000000",
+    "casefold_flag": true,
+    "direct_case_only_rename": "EEXIST",
+    "listing_after": [
+      "bne-probe-Case.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 2540359,
+    "dir": 2540361,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": false
+    },
+    "trailing_space": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "backslash": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "question": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": true,
+      "stored_exact": true
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "CB8A-1E78",
+    "fsid": "0000000000000706",
+    "source": "/dev/loop6"
+  },
+  "state_for_recheck": {}
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-vfat
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/exfat.img
+  truncate -s 128M /home/user/.cache/batch-name-edit-tests/fsmatrix/exfat.img
+  mkfs.exfat /home/user/.cache/batch-name-edit-tests/fsmatrix/exfat.img
+exfatprogs version : 1.4.5 (2026-11-18)
+Partition table: none
+Zeroing out 65536 bytes: done
+Creating exFAT filesystem(/home/user/.cache/batch-name-edit-tests/fsmatrix/exfat.img, cluster size=4096)
+
+Writing volume boot record: done
+Writing backup volume boot record: done
+Fat table creation: done
+Allocation bitmap creation: done
+Upcase table creation: done
+Writing root directory entry: done
+Filesystem UUID: EF19-BCB8
+Synchronizing...
+
+exFAT format complete!
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/exfat.img
+  -> /dev/loop7
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat
++ sudo mount -t exfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop7 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat/probe
+== exfat: /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat/probe
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py measure /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat/probe --label exfat --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/exfat.json
+{
+  "label": "exfat",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat/probe",
+  "time": "2026-12-09T01:19:52Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:7",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat",
+    "fstype": "exfat",
+    "source": "/dev/loop7",
+    "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro"
+  },
+  "fsid": "0000000000000707",
+  "name_max_pathconf": 1530,
+  "m1_noreplace_existing": {
+    "hardlink": {
+      "skipped": "EPERM"
+    },
+    "symlink": {
+      "skipped": "EPERM"
+    },
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": true,
+    "getflags": "0x40000000",
+    "casefold_flag": true,
+    "direct_case_only_rename": "EEXIST",
+    "listing_after": [
+      "bne-probe-Case.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 2540370,
+    "dir": 2540372,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": false
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "backslash": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "question": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": true,
+      "stored_exact": true
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "EF19-BCB8",
+    "fsid": "0000000000000707",
+    "source": "/dev/loop7"
+  },
+  "state_for_recheck": {}
+}
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py keep /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat/probe --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/exfat.keep.json
+{
+  "file": 2540381,
+  "dir": 2540382,
+  "fsid": "0000000000000707",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:7",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat",
+    "fstype": "exfat",
+    "source": "/dev/loop7",
+    "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro"
+  }
+}
++ sudo sysctl -q vm.drop_caches=2
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/exfat.keep.json --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/exfat.dropcaches.json
+{
+  "before": {
+    "file": 2540381,
+    "dir": 2540382,
+    "fsid": "0000000000000707",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:7",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat",
+      "fstype": "exfat",
+      "source": "/dev/loop7",
+      "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro"
+    }
+  },
+  "after": {
+    "file": 2540381,
+    "dir": 2540384,
+    "fsid": "0000000000000707"
+  },
+  "inode_stable": false,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat
++ sudo mount -t exfat -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop7 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/exfat.keep.json --cleanup --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/exfat.remount.json
+{
+  "before": {
+    "file": 2540381,
+    "dir": 2540382,
+    "fsid": "0000000000000707",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:7",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat",
+      "fstype": "exfat",
+      "source": "/dev/loop7",
+      "options": "rw,relatime,rw,uid=1000,gid=1000,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro"
+    }
+  },
+  "after": {
+    "file": 2540386,
+    "dir": 2540387,
+    "fsid": "0000000000000707"
+  },
+  "inode_stable": false,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-exfat
+  rm -f /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img
+  truncate -s 128M /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img
+  /usr/bin/mkfs.ntfs -q -F -f /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img
+/home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img is not a block device.
+mkntfs forced anyway.
+The sector size was not specified for /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img and it could not be obtained automatically.  It has been set to 512 bytes.
+The partition start sector was not specified for /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img and it could not be obtained automatically.  It has been set to 0.
+The number of sectors per track was not specified for /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img and it could not be obtained automatically.  It has been set to 0.
+The number of heads was not specified for /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img and it could not be obtained automatically.  It has been set to 0.
+To boot from a device, Windows needs the 'partition start sector', the 'sectors per track' and the 'number of heads' to be set.
+Windows will not be able to boot from this device.
++ sudo modprobe ntfs3
++ sudo losetup --find --show /home/user/.cache/batch-name-edit-tests/fsmatrix/ntfs.img
+  -> /dev/loop8
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3
++ sudo mount -t ntfs3 -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop8 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3
+  mkdir -p /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3/probe
+== ntfs3: /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3/probe
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py measure /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3/probe --label ntfs3 --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ntfs3.json
+{
+  "label": "ntfs3",
+  "dir": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3/probe",
+  "time": "2026-12-09T01:19:53Z",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:8",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3",
+    "fstype": "ntfs3",
+    "source": "/dev/loop8",
+    "options": "rw,relatime,rw,uid=1000,gid=1000,dmask=0022,fmask=0022,acl,iocharset=utf8,prealloc,ads"
+  },
+  "fsid": "6b58bae830bb46b2",
+  "name_max_pathconf": 255,
+  "m1_noreplace_existing": {
+    "file": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "dir": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "hardlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    },
+    "symlink": {
+      "errno": "EEXIST",
+      "target_intact": true,
+      "pass": true
+    }
+  },
+  "m2_free_name": {
+    "errno": "OK(0)",
+    "old_gone": true,
+    "pass": true
+  },
+  "m3_case": {
+    "insensitive_lookup": false,
+    "getflags": "0x00000000",
+    "casefold_flag": false,
+    "direct_case_only_rename": "OK(0)",
+    "listing_after": [
+      "bne-probe-CASE.txt"
+    ]
+  },
+  "m4_inodes": {
+    "file": 28,
+    "dir": 30,
+    "same_after_reopen": true
+  },
+  "m5_names": {
+    "trailing_dot": {
+      "created": true,
+      "stored_exact": true
+    },
+    "trailing_space": {
+      "created": true,
+      "stored_exact": true
+    },
+    "reserved_CON": {
+      "created": true,
+      "stored_exact": true
+    },
+    "colon": {
+      "created": false,
+      "errno": "EINVAL"
+    },
+    "backslash": {
+      "created": true,
+      "stored_exact": true
+    },
+    "question": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len255_bytes": {
+      "created": true,
+      "stored_exact": true
+    },
+    "len256_bytes": {
+      "created": false,
+      "errno": "ENAMETOOLONG"
+    },
+    "len255_chars_multibyte": {
+      "created": true,
+      "stored_exact": true
+    },
+    "nfd": {
+      "created": true,
+      "stored_exact": true
+    }
+  },
+  "m6_dir_fsync": {
+    "pass": true
+  },
+  "m7_volume": {
+    "uuid": "6B58BAE830BB46B2",
+    "fsid": "6b58bae830bb46b2",
+    "source": "/dev/loop8"
+  },
+  "state_for_recheck": {}
+}
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py keep /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3/probe --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ntfs3.keep.json
+{
+  "file": 28,
+  "dir": 29,
+  "fsid": "6b58bae830bb46b2",
+  "mount": {
+    "mount_id": 524,
+    "majmin": "7:8",
+    "root": "/",
+    "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3",
+    "fstype": "ntfs3",
+    "source": "/dev/loop8",
+    "options": "rw,relatime,rw,uid=1000,gid=1000,dmask=0022,fmask=0022,acl,iocharset=utf8,prealloc,ads"
+  }
+}
++ sudo sysctl -q vm.drop_caches=2
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ntfs3.keep.json --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ntfs3.dropcaches.json
+{
+  "before": {
+    "file": 28,
+    "dir": 29,
+    "fsid": "6b58bae830bb46b2",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:8",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3",
+      "fstype": "ntfs3",
+      "source": "/dev/loop8",
+      "options": "rw,relatime,rw,uid=1000,gid=1000,dmask=0022,fmask=0022,acl,iocharset=utf8,prealloc,ads"
+    }
+  },
+  "after": {
+    "file": 28,
+    "dir": 29,
+    "fsid": "6b58bae830bb46b2"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3
++ sudo mount -t ntfs3 -o uid=1000,gid=1000,fmask=0022,dmask=0022 /dev/loop8 /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3
+  python3 /home/user/Projects/bulk-rename-linux/tests/fsmatrix/probe.py recheck /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3/probe --state /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ntfs3.keep.json --cleanup --out /home/user/Projects/bulk-rename-linux/tests/fsmatrix/results/20261209T011951Z/ntfs3.remount.json
+{
+  "before": {
+    "file": 28,
+    "dir": 29,
+    "fsid": "6b58bae830bb46b2",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:8",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3",
+      "fstype": "ntfs3",
+      "source": "/dev/loop8",
+      "options": "rw,relatime,rw,uid=1000,gid=1000,dmask=0022,fmask=0022,acl,iocharset=utf8,prealloc,ads"
+    }
+  },
+  "after": {
+    "file": 28,
+    "dir": 29,
+    "fsid": "6b58bae830bb46b2"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}
++ sudo umount /home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3
+Probe finished.
++ sudo losetup -d /dev/loop0
++ sudo losetup -d /dev/loop1
++ sudo losetup -d /dev/loop2
++ sudo losetup -d /dev/loop3
++ sudo losetup -d /dev/loop4
++ sudo losetup -d /dev/loop5
++ sudo losetup -d /dev/loop6
++ sudo losetup -d /dev/loop7
++ sudo losetup -d /dev/loop8

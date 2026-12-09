@@ -1,0 +1,23 @@
+{
+  "before": {
+    "file": 28,
+    "dir": 29,
+    "fsid": "6b58bae830bb46b2",
+    "mount": {
+      "mount_id": 524,
+      "majmin": "7:8",
+      "root": "/",
+      "mountpoint": "/home/user/.cache/batch-name-edit-tests/fsmatrix/mnt-ntfs3",
+      "fstype": "ntfs3",
+      "source": "/dev/loop8",
+      "options": "rw,relatime,rw,uid=1000,gid=1000,dmask=0022,fmask=0022,acl,iocharset=utf8,prealloc,ads"
+    }
+  },
+  "after": {
+    "file": 28,
+    "dir": 29,
+    "fsid": "6b58bae830bb46b2"
+  },
+  "inode_stable": true,
+  "fsid_stable": true
+}

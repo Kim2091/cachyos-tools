@@ -14,7 +14,7 @@
 #   3. run this script
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
-[ $# -gt 0 ] || set -- taskmon gpu-launcher boxkeeper \
+[ $# -gt 0 ] || set -- taskmon gpu-launcher boxkeeper batch-name-edit \
     kwin-scripts-taskbar-preview-cycle kwin-switcher-w11-style
 
 for pkg in "$@"; do

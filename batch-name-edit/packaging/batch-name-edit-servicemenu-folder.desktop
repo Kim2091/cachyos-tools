@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Service
+MimeType=inode/directory;
+Actions=renameContents;
+X-KDE-MaxNumberOfUrls=1
+
+[Desktop Action renameContents]
+Name=Rename contents with Batch Name Edit...
+Icon=batch-name-edit
+Exec=batch-name-edit --folder %f
