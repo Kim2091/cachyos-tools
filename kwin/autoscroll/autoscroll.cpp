@@ -131,7 +131,7 @@ AutoscrollFilter::AutoscrollFilter()
 
     KWin::input()->addInputDevice(m_device.get());
     KWin::input()->installInputEventFilter(this);
-    qInfo("kwin-autoscroll 1.0.0: loaded (mode=%s, enabled=%d)", m_mode == Mode::Smart ? "smart" : "click", m_enabled);
+    qInfo("kwin-autoscroll 1.0.1: loaded (mode=%s, enabled=%d)", m_mode == Mode::Smart ? "smart" : "click", m_enabled);
 }
 
 AutoscrollFilter::~AutoscrollFilter()

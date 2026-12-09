@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Taskbar Preview Cycle: window previews above a taskbar icon, stepping from one to the next -->
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34404f"/>
+      <stop offset="1" stop-color="#1d252f"/>
+    </linearGradient>
+    <linearGradient id="win" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dde4ec"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="64" cy="119" rx="52" ry="5" fill="#000" opacity="0.22"/>
+
+  <!-- cycling arrow -->
+  <path d="M30 30 C42 12 86 12 98 30" fill="none" stroke="#ffb020" stroke-width="6" stroke-linecap="round"/>
+  <path d="M102 18 L104 36 L87 32 Z" fill="#ffb020" stroke="#ffb020" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- two previews: the left one shown before, the right one now -->
+  <g opacity="0.8">
+    <rect x="10" y="40" width="50" height="40" rx="5" fill="url(#win)" stroke="#5b6675" stroke-width="2"/>
+    <rect x="10" y="40" width="50" height="9" rx="4" fill="#9aa7b6"/>
+    <rect x="16" y="55" width="30" height="4" rx="2" fill="#b7c2ce"/>
+    <rect x="16" y="64" width="22" height="4" rx="2" fill="#b7c2ce"/>
+  </g>
+  <rect x="68" y="38" width="52" height="44" rx="6" fill="none" stroke="#3d9bff" stroke-width="4"/>
+  <rect x="70" y="40" width="48" height="40" rx="5" fill="url(#win)" stroke="#5b6675" stroke-width="2"/>
+  <rect x="70" y="40" width="48" height="9" rx="4" fill="#3d9bff"/>
+  <rect x="76" y="55" width="30" height="4" rx="2" fill="#9cc9ff"/>
+  <rect x="76" y="64" width="22" height="4" rx="2" fill="#9cc9ff"/>
+
+  <!-- taskbar -->
+  <rect x="4" y="92" width="120" height="22" rx="6" fill="url(#bar)" stroke="#11171e" stroke-width="2"/>
+  <rect x="24" y="97" width="12" height="12" rx="3" fill="#7d8a99"/>
+  <rect x="58" y="96" width="14" height="14" rx="3" fill="#3d9bff"/>
+  <rect x="58" y="110" width="14" height="2.5" rx="1.2" fill="#9cc9ff"/>
+  <rect x="92" y="97" width="12" height="12" rx="3" fill="#7d8a99"/>
+  <!-- the previews belong to the lit taskbar icon -->
+  <path d="M65 84 L65 90" stroke="#3d9bff" stroke-width="3" stroke-linecap="round"/>
+</svg>

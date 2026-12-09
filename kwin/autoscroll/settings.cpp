@@ -44,7 +44,7 @@ public:
         , m_group(m_config, QStringLiteral("Autoscroll"))
     {
         setWindowTitle(QStringLiteral("Autoscroll Settings"));
-        setWindowIcon(QIcon::fromTheme(QStringLiteral("input-mouse")));
+        setWindowIcon(QIcon::fromTheme(QStringLiteral("kwin-autoscroll-settings"), QIcon::fromTheme(QStringLiteral("input-mouse"))));
 
         auto *layout = new QVBoxLayout(this);
 

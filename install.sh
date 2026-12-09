@@ -27,6 +27,8 @@ for tool in "$@"; do
                 kpackagetool6 -t KWin/Script -i kwin/taskbarpreviewcycle
             kpackagetool6 -t KWin/WindowSwitcher -u kwin/w11_style >/dev/null 2>&1 ||
                 kpackagetool6 -t KWin/WindowSwitcher -i kwin/w11_style
+            install -Dm644 kwin/icons/kwin-taskbarpreviewcycle.svg kwin/icons/kwin-w11-style.svg \
+                -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/"
             echo "Installed the KWin plugins; see kwin/README.md to turn them on" ;;
         autoscroll) sudo ./kwin/autoscroll/install.sh ;;
         *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, batch-name-edit, kwin, autoscroll)" >&2

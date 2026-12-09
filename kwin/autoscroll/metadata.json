@@ -5,7 +5,7 @@
         "Description": "Windows/Firefox-style middle-click autoscroll",
         "License": "GPL-2.0-or-later",
         "Authors": [{ "Name": "Kim2091" }],
-        "Version": "1.0.0",
+        "Version": "1.0.1",
         "Website": "https://github.com/Kim2091/cachyos-tools",
         "EnabledByDefault": true
     }

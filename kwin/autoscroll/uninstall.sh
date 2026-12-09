@@ -5,6 +5,7 @@
 rm -f /usr/lib/qt6/plugins/kwin/plugins/kwin_autoscroll.so \
       /usr/bin/kwin-autoscroll-settings \
       /usr/share/applications/kwin-autoscroll-settings.desktop \
+      /usr/share/icons/hicolor/scalable/apps/kwin-autoscroll-settings.svg \
       /usr/local/bin/kwin-autoscroll-rebuild \
       /etc/pacman.d/hooks/kwin-autoscroll.hook
 echo "Removed. Log out and back in."

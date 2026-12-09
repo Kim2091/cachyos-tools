@@ -13,7 +13,8 @@ for tool in "$@"; do
     case $tool in
         taskmon) make -C taskmon uninstall PREFIX="${HOME:?}/.local" >/dev/null ;;
         gpu-launcher)
-            rm -f "$bin/gpu-launcher" "$data/applications/local.GpuLauncher.desktop" ;;
+            rm -f "$bin/gpu-launcher" "$data/applications/local.GpuLauncher.desktop" \
+                  "$data/icons/hicolor/scalable/apps/local.GpuLauncher.svg" ;;
         boxkeeper)
             rm -f "$bin/boxkeeper" "$data/boxkeeper/boxkeeper.py" "$data/boxkeeper/boxvpn" \
                   "$data/applications/io.boxkeeper.Boxkeeper.desktop" \
@@ -30,7 +31,9 @@ for tool in "$@"; do
                   "$data/man/man1/batch-name-edit.1" "$data/man/man1/batch-name-edit-cli.1" ;;
         kwin)
             kpackagetool6 -t KWin/Script -r taskbarpreviewcycle || true
-            kpackagetool6 -t KWin/WindowSwitcher -r w11_style || true ;;
+            kpackagetool6 -t KWin/WindowSwitcher -r w11_style || true
+            rm -f "$data/icons/hicolor/scalable/apps/kwin-taskbarpreviewcycle.svg" \
+                  "$data/icons/hicolor/scalable/apps/kwin-w11-style.svg" ;;
         autoscroll) sudo ./kwin/autoscroll/uninstall.sh ;;
         *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, batch-name-edit, kwin, autoscroll)" >&2
            exit 1 ;;

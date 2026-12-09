@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Windows 11 Style: an Alt+Tab panel of large window previews, the middle one chosen -->
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5a6b85"/>
+      <stop offset="1" stop-color="#2c3648"/>
+    </linearGradient>
+    <linearGradient id="a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#3a86d8"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc27a"/><stop offset="1" stop-color="#f08a2c"/>
+    </linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fe3a8"/><stop offset="1" stop-color="#3fae63"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="64" cy="114" rx="54" ry="6" fill="#000" opacity="0.22"/>
+
+  <!-- the switcher panel -->
+  <rect x="4" y="22" width="120" height="84" rx="16" fill="url(#glass)" stroke="#1b2230" stroke-width="2"/>
+  <rect x="6" y="24" width="116" height="30" rx="14" fill="#ffffff" opacity="0.07"/>
+
+  <!-- three previews -->
+  <g>
+    <rect x="13" y="42" width="28" height="44" rx="5" fill="url(#a)" stroke="#1b2230" stroke-width="1.5"/>
+    <rect x="13" y="42" width="28" height="8" rx="4" fill="#ffffff" opacity="0.55"/>
+    <circle cx="27" cy="94" r="4" fill="#cfd7e3"/>
+  </g>
+  <g>
+    <rect x="45" y="32" width="38" height="58" rx="8" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+    <rect x="50" y="37" width="28" height="44" rx="5" fill="url(#b)" stroke="#1b2230" stroke-width="1.5"/>
+    <rect x="50" y="37" width="28" height="8" rx="4" fill="#ffffff" opacity="0.6"/>
+    <circle cx="64" cy="85" r="3" fill="#ffffff"/>
+  </g>
+  <g>
+    <rect x="87" y="42" width="28" height="44" rx="5" fill="url(#c)" stroke="#1b2230" stroke-width="1.5"/>
+    <rect x="87" y="42" width="28" height="8" rx="4" fill="#ffffff" opacity="0.55"/>
+    <circle cx="101" cy="94" r="4" fill="#cfd7e3"/>
+  </g>
+</svg>

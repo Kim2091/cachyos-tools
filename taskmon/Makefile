@@ -13,11 +13,13 @@ install:
 	printf '#!/bin/sh\nexec python3 %s/taskmon.py "$$@"\n' '$(LIBDIR)' > $(DESTDIR)$(PREFIX)/bin/taskmon
 	chmod 755 $(DESTDIR)$(PREFIX)/bin/taskmon
 	install -Dm644 $(APP_ID).desktop $(DESTDIR)$(PREFIX)/share/applications/$(APP_ID).desktop
+	install -Dm644 $(APP_ID).svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/$(APP_ID).svg
 
 uninstall:
 	rm -rf $(DESTDIR)$(LIBDIR)
 	rm -f $(DESTDIR)$(PREFIX)/bin/taskmon
 	rm -f $(DESTDIR)$(PREFIX)/share/applications/$(APP_ID).desktop
+	rm -f $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/$(APP_ID).svg
 
 run:
 	python3 taskmon.py
