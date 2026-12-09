@@ -11,7 +11,7 @@ optdepends=('pciutils: better GPU names'
             'vulkan-tools: the Test button and DXVK device names'
             'mesa-utils: the Test button (OpenGL/EGL)')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz")
-sha256sums=('ac9ede2b34dddbb4c95ca1cad1e6f1e52a78cbf2b49f798998a95f28dc0fc6c8')
+sha256sums=('bf71f90cc5fe96f7913a7b64fa8f5a9d5e912088496ea61ddc4e802807db7fa2')
 
 package() {
     cd "cachyos-tools-$pkgname-$pkgver"
