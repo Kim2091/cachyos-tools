@@ -12,6 +12,9 @@ twice, keep two copies apart, or try something out and remove every trace of it.
 - Create a box and install programs into it, picking them from the apps already
   on your computer (with icons and search) or by package name.
 - Add the box's programs to your app menu.
+- New boxes get your title-bar button layout, so apps that draw their own title
+  bar (Firefox, LibreWolf, GNOME apps) show minimize and maximize, not just
+  close.
 - Duplicate a box, including its home folder, to get an independent copy.
 - Delete a box with its app-menu entries, leftover images and (if you choose)
   its home folder.

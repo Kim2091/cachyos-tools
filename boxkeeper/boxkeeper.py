@@ -236,6 +236,58 @@ def tilde(path):
     return path
 
 
+def host_button_layout():
+    """Your title-bar button layout (e.g. "icon:minimize,maximize,close"), or None."""
+    src = Gio.SettingsSchemaSource.get_default()
+    if src and src.lookup("org.gnome.desktop.wm.preferences", True):
+        layout = Gio.Settings.new("org.gnome.desktop.wm.preferences").get_string("button-layout")
+        if layout:
+            return layout
+    try:
+        with open(os.path.join(HOST_HOME, ".config/gtk-3.0/settings.ini")) as f:
+            for line in f:
+                key, _, value = line.partition("=")
+                if key.strip() == "gtk-decoration-layout" and value.strip():
+                    return value.strip()
+    except OSError:
+        pass
+    return None
+
+
+def copy_button_layout(home):
+    """Give a box's home folder your title-bar buttons.
+
+    GTK apps that draw their own title bar (Firefox, LibreWolf, GNOME apps) read
+    the layout from dconf, and a box with its own home has an empty dconf, so
+    they'd show only a close button. Inside a box, `gsettings set` would write
+    to your own dconf (the box shares your session bus), so this writes the
+    box's dconf database file directly, plus GTK's settings.ini as a fallback.
+    Nothing a box already has is overwritten.
+    """
+    layout = host_button_layout()
+    if not layout:
+        return
+    for ver in ("gtk-3.0", "gtk-4.0"):
+        ini = os.path.join(home, ".config", ver, "settings.ini")
+        if not os.path.exists(ini):
+            os.makedirs(os.path.dirname(ini), exist_ok=True)
+            with open(ini, "w") as f:
+                f.write(f"[Settings]\ngtk-decoration-layout={layout}\n")
+    db = os.path.join(home, ".config", "dconf", "user")
+    if os.path.exists(db) or not shutil.which("dconf"):
+        return
+    keys = GLib.Dir.make_tmp("boxkeeper-XXXXXX")
+    try:
+        value = GLib.Variant("s", layout).print_(False)
+        with open(os.path.join(keys, "00-buttons"), "w") as f:
+            f.write(f"[org/gnome/desktop/wm/preferences]\nbutton-layout={value}\n")
+        os.makedirs(os.path.dirname(db), exist_ok=True)
+        subprocess.run(["dconf", "compile", db, keys], check=False,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    finally:
+        shutil.rmtree(keys, ignore_errors=True)
+
+
 def human_size(n):
     return GLib.format_size(n) if n else "0 bytes"
 
@@ -688,6 +740,7 @@ class NewBoxDialog:
             argv = ["distrobox", "create", "--yes", "--name", name, "--image", image]
             if home:
                 os.makedirs(home, exist_ok=True)
+                copy_button_layout(home)
                 argv += ["--home", home]
             job.step("Creating the box (the first one downloads Arch, which takes a minute)")
             job.run(argv)
@@ -946,6 +999,7 @@ class DuplicateDialog:
                 job.run(["podman", "unshare", "cp", "-a", "--reflink=auto", src.home, home])
             else:
                 os.makedirs(home)
+            copy_button_layout(home)
             job.step("Copying the box and its programs")
             job.run(["distrobox", "create", "--yes", "--clone", src.name,
                      "--name", new, "--home", home])
