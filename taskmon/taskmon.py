@@ -115,6 +115,13 @@ def nice_ceil(v):
 
 # ---------------------------------------------------------------- drawing
 
+def _draw_self(area, cr, w, h):
+    """Draw function for our DrawingAreas. Passing a bound method or a lambda that names
+    the widget would make GTK's C side hold a reference back to the Python widget: a loop
+    Python's garbage collector cannot see, so a discarded widget was never freed."""
+    area._draw(area, cr, w, h)
+
+
 class Graph(Gtk.DrawingArea):
     """Scrolling history graph in the style of Task Manager."""
 
@@ -130,7 +137,7 @@ class Graph(Gtk.DrawingArea):
         self.show_text = True
         self.hover = False
         self.set_hexpand(True)
-        self.set_draw_func(self._draw)
+        self.set_draw_func(_draw_self)
 
     def add(self, style="line", color=None):
         self.series.append((deque(maxlen=HIST), style, color))
@@ -223,7 +230,7 @@ class CompositionBar(Gtk.DrawingArea):
         self.segments = []  # (fraction, alpha)
         self.set_size_request(-1, 34)
         self.set_hexpand(True)
-        self.set_draw_func(self._draw)
+        self.set_draw_func(_draw_self)
 
     def set(self, segments):
         self.segments = segments
@@ -256,7 +263,7 @@ class TempBar(Gtk.DrawingArea):
         self.frac = 0.0
         self.set_size_request(160, 10)
         self.set_valign(Gtk.Align.CENTER)
-        self.set_draw_func(self._draw)
+        self.set_draw_func(_draw_self)
 
     def set(self, frac):
         self.frac = max(0.0, min(1.0, frac))
@@ -628,7 +635,7 @@ class StackBar(Gtk.DrawingArea):
         self.segments = []  # (fraction, rgb, alpha)
         self.set_size_request(-1, height)
         self.set_hexpand(True)
-        self.set_draw_func(self._draw)
+        self.set_draw_func(_draw_self)
 
     def set(self, segments):
         self.segments = segments
@@ -661,8 +668,12 @@ class Swatch(Gtk.DrawingArea):
         self.rgb = rgb
         self.set_size_request(12, 12)
         self.set_valign(Gtk.Align.CENTER)
-        self.set_draw_func(lambda _a, cr, w, h: (cr.set_source_rgb(*self.rgb),
-                                                 cr.rectangle(0, 0, w, h), cr.fill()))
+        self.set_draw_func(_draw_self)
+
+    def _draw(self, _area, cr, w, h):
+        cr.set_source_rgb(*self.rgb)
+        cr.rectangle(0, 0, w, h)
+        cr.fill()
 
 
 class GpuPage(Page):
@@ -1782,8 +1793,6 @@ class ProcessView(Gtk.Box):
                 icon.set_margin_start(4)
                 box.append(icon)
                 box.append(lab)
-                lab._icon = icon
-                lab._box = box
                 li.set_child(Gtk.TreeExpander(child=box, indent_for_icon=True))
             else:
                 li.set_child(lab)
@@ -1808,8 +1817,9 @@ class ProcessView(Gtk.Box):
                     w.add_css_class(cls)
                 else:
                     w.remove_css_class(cls)
+            box = lab.get_parent() if is_name else None
             if is_name:
-                icon = lab._icon
+                icon = box.get_first_child()
                 icon.set_visible(not header)
                 icon.remove_css_class("dim-icon")
                 if not header:
@@ -1836,9 +1846,9 @@ class ProcessView(Gtk.Box):
                         exp.set_hide_expander(not header and item.nkids == 0)
                     if not item.synthetic:
                         cmd = item.d["cmd"] or "kernel thread"
-                        lab._box.set_tooltip_text(f"{item.d['name']} · PID {item.d['pid']}\n{cmd}")
+                        box.set_tooltip_text(f"{item.d['name']} · PID {item.d['pid']}\n{cmd}")
                     else:
-                        lab._box.set_tooltip_text(None)
+                        box.set_tooltip_text(None)
                 lab.set_text(text)
                 if heat_fn:
                     cls = None if header else f"heat-{heat_fn(d)}"
