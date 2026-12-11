@@ -11,7 +11,7 @@ optdepends=('nvidia-utils: NVIDIA GPU usage and memory'
             'pciutils: GPU names'
             'polkit: ending processes owned by other users')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz")
-sha256sums=('e714704c522f24ed3cbe0d1a879fb502feb11085e22920a1518d419c7ad06d0f')
+sha256sums=('ca30b5dde37ea0e16763c7a70216beb8ebc0bd730f14b941dfb11370323ae7fe')
 
 package() {
     cd "cachyos-tools-$pkgname-$pkgver"
