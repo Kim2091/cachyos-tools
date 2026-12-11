@@ -7,6 +7,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 from collections import deque
 
 import gi
@@ -1110,6 +1111,7 @@ class PerfView(Gtk.Box):
         self.stack = Gtk.Stack(hexpand=True)
         self.append(self.stack)
         self.entries = {}
+        self.missing = {}   # disk/net key -> ticks it has been gone
 
     def _selected(self, _lb, row):
         if row:
@@ -1126,9 +1128,31 @@ class PerfView(Gtk.Box):
                 self.listbox.select_row(row)
         return self.entries[key]
 
+    GONE_TICKS = 10
+
+    def prune(self, seen):
+        """Drop disk and network pages whose device has been gone for GONE_TICKS samples
+        (VPN and container interfaces come and go under new names; without this their
+        pages and sidebar rows pile up for as long as the app runs)."""
+        for key in list(self.entries):
+            if not key.startswith(("disk:", "net:")) or key in seen:
+                self.missing.pop(key, None)
+                continue
+            self.missing[key] = self.missing.get(key, 0) + 1
+            if self.missing[key] < self.GONE_TICKS:
+                continue
+            row, page = self.entries.pop(key)
+            del self.missing[key]
+            was_selected = self.listbox.get_selected_row() is row
+            self.listbox.remove(row)
+            self.stack.remove(page)
+            if was_selected:
+                self.listbox.select_row(self.entries["cpu"][0])
+
     def update(self, d):
         c, m = d["cpu"], d["mem"]
         d["_bypid"] = {p["pid"]: p for p in d["procs"]}
+        self.prune({"disk:" + n for n in d["disks"]} | {"net:" + n for n in d["nets"]})
         row, page = self.ensure("cpu", 0, "CPU", C_CPU, lambda: CpuPage(d["cpu_static"]))
         row.set(f"{c['total']:.0f}%  {fmt_ghz(c['freq'])}",
                 fmt_temp(c["temp"]) if c["temp"] else "", c["total"])
@@ -2013,7 +2037,13 @@ class Window(Adw.ApplicationWindow):
         keys.connect("key-pressed", self._key)
         self.add_controller(keys)
 
-        self.sampler = Sampler(lambda d: GLib.idle_add(self._on_data, d))
+        # The sampler thread produces a sample every second. Only the newest one is kept
+        # and at most one update is queued: if updating the window ever takes longer than
+        # a second (a busy machine), queuing every sample would leave the window forever
+        # behind, unresponsive, and holding every queued sample in memory.
+        self._latest = None
+        self._latest_lock = threading.Lock()
+        self.sampler = Sampler(self._deliver)
         self.sampler.start()
         self.connect("close-request", self._close)
         GLib.idle_add(lambda: self.procs.cv.grab_focus() and False)
@@ -2034,9 +2064,20 @@ class Window(Adw.ApplicationWindow):
     def toast(self, text):
         self.toasts.add_toast(Adw.Toast(title=text, timeout=3))
 
-    def _on_data(self, d):
-        self.procs.update(d)
-        self.perf.update(d)
+    def _deliver(self, d):
+        """Sampler thread: replace any sample not shown yet; queue an update only if none is."""
+        with self._latest_lock:
+            queued = self._latest is not None
+            self._latest = d
+        if not queued:
+            GLib.idle_add(self._on_data)
+
+    def _on_data(self):
+        with self._latest_lock:
+            d, self._latest = self._latest, None
+        if d is not None:
+            self.procs.update(d)
+            self.perf.update(d)
         return False
 
     def _close(self, *_):
