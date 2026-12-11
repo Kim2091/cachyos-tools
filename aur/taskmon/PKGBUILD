@@ -1,6 +1,6 @@
 # Maintainer: Kim2091 <https://github.com/Kim2091>
 pkgname=taskmon
-pkgver=1.0.2
+pkgver=1.0.3
 pkgrel=1
 pkgdesc="A Windows Task Manager-style system monitor (GTK 4 / libadwaita)"
 arch=('any')
