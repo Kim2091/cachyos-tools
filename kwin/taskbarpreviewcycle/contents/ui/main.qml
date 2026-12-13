@@ -3,7 +3,8 @@
 
  Meta+1..9 activate taskbar entry N like Plasma's own shortcut, and when the
  app has several windows, a strip of their previews appears above the taskbar
- icon. Pressing the same key again steps through them.
+ icon. Pressing the same key again steps through them. Click a preview to switch
+ to that window, middle-click it to close the window.
 
  SPDX-License-Identifier: GPL-2.0-or-later
 */
@@ -57,11 +58,27 @@ Item {
 
     // Window between our D-Bus call and the activation it causes.
     Timer { id: armed; interval: 600 }
-    Timer { id: hideTimer; interval: 750; onTriggered: root.shown = false }
+    // Long enough to reach the strip with the mouse. The pointer position is asked
+    // for instead of relying on enter/leave events, which can go missing when the
+    // strip shrinks under the pointer after a window was closed.
+    Timer {
+        id: hideTimer
+        interval: 1500
+        onTriggered: {
+            if (root.pointerOnStrip()) restart();
+            else root.shown = false;
+        }
+    }
+
+    function pointerOnStrip() {
+        const p = KWin.Workspace.cursorPos;
+        return p.x >= dialog.x && p.x < dialog.x + dialog.width
+            && p.y >= dialog.y && p.y < dialog.y + dialog.height;
+    }
 
     function trigger(n) {
         // Repeat press while the strip is up: cycle locally, no plasmashell round trip.
-        if (shown && n === shownEntry && group.length > 1) {
+        if (shown && n === shownEntry && group.length > 0) {
             const i = group.indexOf(current);
             current = group[(i + 1) % group.length];
             KWin.Workspace.activeWindow = current;
@@ -182,14 +199,18 @@ Item {
                     return;
                 }
                 root.showFor(w);
-            } else if (root.shown && root.group.indexOf(w) === -1) {
+            } else if (root.shown && root.group.indexOf(w) !== -1) {
+                root.current = w;
+            } else if (root.shown && !root.pointerOnStrip()) {
                 root.shown = false;   // focus moved elsewhere
             }
         }
         function onWindowRemoved(w) {
             if (root.shown && root.group.indexOf(w) !== -1) {
                 root.group = root.group.filter(c => c !== w);
-                if (root.group.length < 2) root.shown = false;
+                if (root.current === w) root.current = null;
+                if (root.group.length === 0) root.shown = false;
+                else hideTimer.restart();
             }
         }
     }
@@ -281,9 +302,15 @@ Item {
                         id: mouse
                         anchors.fill: parent
                         hoverEnabled: true
-                        onEntered: hideTimer.stop()
-                        onExited: hideTimer.restart()
-                        onPressed: {
+                        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                        onClicked: event => {
+                            if (event.button === Qt.MiddleButton) {
+                                // The strip stays up; the preview goes away once the
+                                // window is really gone (it may ask to save first).
+                                hideTimer.restart();
+                                cell.modelData.closeWindow();
+                                return;
+                            }
                             root.shown = false;
                             KWin.Workspace.activeWindow = cell.modelData;
                         }

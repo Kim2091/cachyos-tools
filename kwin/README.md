@@ -66,8 +66,10 @@ A KWin script for Meta+1 … Meta+9 (the keys that open taskbar entry 1 … 9):
 - If the app has one window, it opens or focuses it, like Plasma's own
   shortcut.
 - If the app has several windows, a strip of their live previews appears above
-  the taskbar icon. Each press of the same key moves to the next window, and you
-  can also click a preview.
+  the taskbar icon. Each press of the same key moves to the next window.
+- Click a preview to switch to that window, or middle-click it to close the
+  window. The strip stays up while the mouse is over it, so you can close
+  several in a row.
 - If the app already has focus, the first press only shows the strip; the next
   press switches.
 
@@ -82,6 +84,9 @@ including pinned apps.
    check that "Taskbar Preview Cycle 1 … 9" have them.
 3. Right-click the taskbar → Configure Icons-only Task Manager → Behavior, and
    set "Clicking grouped task" to **Cycles through tasks**.
+
+After updating from an older version, log out and back in: until then KWin
+keeps running the old copy it has in memory.
 
 ## Windows 11 Style
 

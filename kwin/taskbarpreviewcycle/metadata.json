@@ -7,7 +7,7 @@
         "Icon": "kwin-taskbarpreviewcycle",
         "License": "GPL-2.0-or-later",
         "Authors": [{ "Name": "Kim2091" }],
-        "Version": "1.0.1",
+        "Version": "1.1.0",
         "Website": "https://github.com/Kim2091/cachyos-tools"
     },
     "X-Plasma-API": "declarativescript",
