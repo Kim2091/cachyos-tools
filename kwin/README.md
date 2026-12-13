@@ -68,8 +68,9 @@ A KWin script for Meta+1 … Meta+9 (the keys that open taskbar entry 1 … 9):
 - If the app has several windows, a strip of their live previews appears above
   the taskbar icon. Each press of the same key moves to the next window.
 - Click a preview to switch to that window, or middle-click it to close the
-  window. The strip stays up while the mouse is over it, so you can close
-  several in a row.
+  window. Each preview also has minimize, maximize and close buttons in its top
+  right corner. The strip stays up while the mouse is over it, so you can close
+  several in a row. All of this works with the Meta key still held down.
 - If the app already has focus, the first press only shows the strip; the next
   press switches.
 

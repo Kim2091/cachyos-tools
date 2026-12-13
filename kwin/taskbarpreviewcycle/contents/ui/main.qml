@@ -4,7 +4,8 @@
  Meta+1..9 activate taskbar entry N like Plasma's own shortcut, and when the
  app has several windows, a strip of their previews appears above the taskbar
  icon. Pressing the same key again steps through them. Click a preview to switch
- to that window, middle-click it to close the window.
+ to to that window, middle-click it to close the window, or use the minimize,
+ maximize and close buttons in its corner.
 
  SPDX-License-Identifier: GPL-2.0-or-later
 */
@@ -67,6 +68,75 @@ Item {
         onTriggered: {
             if (root.pointerOnStrip()) restart();
             else root.shown = false;
+        }
+    }
+
+    // While Meta is held (it usually still is after Meta+N), KWin treats clicks as
+    // its own window actions (Meta+drag moves, Meta+middle-click lowers) and the
+    // strip would never see them. Turn those off while the pointer is on the strip.
+    // This only changes KWin's memory, not the saved settings.
+    readonly property bool pointerOver: shown && pointerOnStrip()
+    property var savedActions: null
+    onPointerOverChanged: pointerOver ? suspendMetaClicks() : restoreMetaClicks()
+    Component.onDestruction: restoreMetaClicks()
+
+    function suspendMetaClicks() {
+        if (savedActions) return;
+        savedActions = [KWin.Options.commandAll1, KWin.Options.commandAll2];
+        KWin.Options.commandAll1 = KWin.Options.MouseNothing;
+        KWin.Options.commandAll2 = KWin.Options.MouseNothing;
+    }
+
+    function restoreMetaClicks() {
+        if (!savedActions) return;
+        KWin.Options.commandAll1 = savedActions[0];
+        KWin.Options.commandAll2 = savedActions[1];
+        savedActions = null;
+    }
+
+    function isMaximized(w) {
+        return w.maximizeMode === 3;   // both directions
+    }
+
+    function toggleMaximized(w) {
+        const on = w.minimized ? true : !isMaximized(w);
+        w.minimized = false;
+        w.setMaximize(on, on);
+        KWin.Workspace.activeWindow = w;
+    }
+
+    component StripButton: Rectangle {
+        id: btn
+        property string icon
+        property string label
+        property bool danger: false
+        signal activated()
+
+        width: 24
+        height: 24
+        radius: Kirigami.Units.cornerRadius
+        color: !area.containsMouse ? "transparent"
+               : danger ? "#c42b1c" : Qt.alpha(Kirigami.Theme.textColor, 0.2)
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+
+        Kirigami.Icon {
+            anchors.centerIn: parent
+            width: 16
+            height: 16
+            source: btn.icon
+            isMask: true
+            color: btn.danger && area.containsMouse ? "#ffffff" : Kirigami.Theme.textColor
+        }
+        // Left button only, so a middle-click here still reaches the preview.
+        MouseArea {
+            id: area
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: {
+                hideTimer.restart();
+                btn.activated();
+            }
         }
     }
 
@@ -242,8 +312,11 @@ Item {
            : iconBelow ? area.y + area.height - height - gap
            : area.y + gap
 
-        mainItem: Row {
+        mainItem: Grid {
             spacing: Kirigami.Units.largeSpacing
+            // Wrap onto more rows when the previews don't fit next to each other.
+            columns: Math.max(1, Math.floor((dialog.area.width - Kirigami.Units.gridUnit * 2)
+                                            / (root.thumbW + spacing)))
             width: implicitWidth
             height: implicitHeight
 
@@ -253,8 +326,15 @@ Item {
                     id: cell
                     required property var modelData
                     readonly property bool isCurrent: modelData === root.current
+                    // Read once: KWin doesn't announce changes to these.
+                    property bool canMinimize: true
+                    property bool canMaximize: true
+                    Component.onCompleted: {
+                        canMinimize = modelData.minimizable;
+                        canMaximize = modelData.maximizable;
+                    }
                     width: root.thumbW
-                    height: root.thumbH + label.height + Kirigami.Units.smallSpacing * 3
+                    height: root.thumbH + header.height + Kirigami.Units.smallSpacing * 3
 
                     Rectangle {
                         anchors.fill: parent
@@ -268,7 +348,8 @@ Item {
                     Item {
                         id: thumbBox
                         x: Kirigami.Units.smallSpacing
-                        y: Kirigami.Units.smallSpacing
+                        anchors.top: header.bottom
+                        anchors.topMargin: Kirigami.Units.smallSpacing
                         width: parent.width - 2 * Kirigami.Units.smallSpacing
                         height: root.thumbH - Kirigami.Units.smallSpacing
 
@@ -283,19 +364,6 @@ Item {
                             source: cell.modelData.icon
                             visible: cell.modelData.minimized
                         }
-                    }
-
-                    Text {
-                        id: label
-                        anchors.top: thumbBox.bottom
-                        anchors.topMargin: Kirigami.Units.smallSpacing
-                        x: Kirigami.Units.smallSpacing
-                        width: parent.width - 2 * Kirigami.Units.smallSpacing
-                        text: cell.modelData.caption
-                        elide: Text.ElideRight
-                        horizontalAlignment: Text.AlignHCenter
-                        color: Kirigami.Theme.textColor
-                        font.bold: cell.isCurrent
                     }
 
                     MouseArea {
@@ -313,6 +381,52 @@ Item {
                             }
                             root.shown = false;
                             KWin.Workspace.activeWindow = cell.modelData;
+                        }
+                    }
+
+                    // Above the MouseArea, so the buttons get their own clicks.
+                    Item {
+                        id: header
+                        x: Kirigami.Units.smallSpacing
+                        y: Kirigami.Units.smallSpacing
+                        width: parent.width - 2 * Kirigami.Units.smallSpacing
+                        height: 24
+
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: Kirigami.Units.smallSpacing
+                            anchors.right: buttons.left
+                            anchors.rightMargin: Kirigami.Units.smallSpacing
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: cell.modelData.caption
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            color: Kirigami.Theme.textColor
+                            font.bold: cell.isCurrent
+                        }
+                        Row {
+                            id: buttons
+                            anchors.right: parent.right
+                            StripButton {
+                                visible: cell.canMinimize
+                                icon: cell.modelData.minimized ? "window-restore-symbolic" : "window-minimize-symbolic"
+                                label: cell.modelData.minimized ? "Restore" : "Minimize"
+                                onActivated: cell.modelData.minimized = !cell.modelData.minimized
+                            }
+                            StripButton {
+                                readonly property bool maximized: root.isMaximized(cell.modelData)
+                                visible: cell.canMaximize
+                                icon: maximized ? "window-restore-symbolic" : "window-maximize-symbolic"
+                                label: maximized ? "Restore size" : "Maximize"
+                                onActivated: root.toggleMaximized(cell.modelData)
+                            }
+                            StripButton {
+                                visible: cell.modelData.closeable
+                                danger: true
+                                icon: "window-close-symbolic"
+                                label: "Close"
+                                onActivated: cell.modelData.closeWindow()
+                            }
                         }
                     }
                 }
