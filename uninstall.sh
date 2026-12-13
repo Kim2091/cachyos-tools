@@ -33,7 +33,8 @@ for tool in "$@"; do
             kpackagetool6 -t KWin/Script -r taskbarpreviewcycle || true
             kpackagetool6 -t KWin/WindowSwitcher -r w11_style || true
             rm -f "$data/icons/hicolor/scalable/apps/kwin-taskbarpreviewcycle.svg" \
-                  "$data/icons/hicolor/scalable/apps/kwin-w11-style.svg" ;;
+                  "$data/icons/hicolor/scalable/apps/kwin-w11-style.svg" \
+                  "$data/dbus-1/services/io.github.Kim2091.TaskbarPreview.service" ;;
         autoscroll) sudo ./kwin/autoscroll/uninstall.sh ;;
         *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, batch-name-edit, kwin, autoscroll)" >&2
            exit 1 ;;

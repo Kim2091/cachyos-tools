@@ -27,6 +27,12 @@ for tool in "$@"; do
                 kpackagetool6 -t KWin/Script -i kwin/taskbarpreviewcycle
             kpackagetool6 -t KWin/WindowSwitcher -u kwin/w11_style >/dev/null 2>&1 ||
                 kpackagetool6 -t KWin/WindowSwitcher -i kwin/w11_style
+            # Lets D-Bus start the preview strip's volume helper when it's needed.
+            data="${XDG_DATA_HOME:-$HOME/.local/share}"
+            mkdir -p "$data/dbus-1/services"
+            printf '[D-BUS Service]\nName=io.github.Kim2091.TaskbarPreview\nExec=/usr/bin/python3 %s\n' \
+                "$data/kwin/scripts/taskbarpreviewcycle/contents/code/taskbar-preview-helper.py" \
+                > "$data/dbus-1/services/io.github.Kim2091.TaskbarPreview.service"
             install -Dm644 kwin/icons/kwin-taskbarpreviewcycle.svg kwin/icons/kwin-w11-style.svg \
                 -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/"
             echo "Installed the KWin plugins; see kwin/README.md to turn them on" ;;

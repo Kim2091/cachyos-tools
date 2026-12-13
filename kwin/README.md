@@ -4,8 +4,8 @@ Three add-ons for KDE Plasma 6 that make the desktop behave more like Windows
 11 and Firefox.
 
 - [Autoscroll](#autoscroll): middle-click scrolling in every app
-- [Taskbar Preview Cycle](#taskbar-preview-cycle): Meta+1 … 9 with window
-  previews
+- [Taskbar Preview Cycle](#taskbar-preview-cycle): window previews for
+  Meta+1 … 9 and for hovering the taskbar
 - [Windows 11 Style](#windows-11-style): an Alt+Tab switcher with live previews
 
 ## Autoscroll
@@ -74,6 +74,18 @@ A KWin script for Meta+1 … Meta+9 (the keys that open taskbar entry 1 … 9):
 - If the app already has focus, the first press only shows the strip; the next
   press switches.
 
+Resting the mouse on a taskbar icon shows the same strip, also for a single
+window. It replaces Plasma's own hover pane and does what that one does:
+
+- Cover, title, artist and previous / play / next while the app plays music or
+  video.
+- A mute button and volume slider while the app makes sound.
+- The unread count, for apps that report one.
+- Right-click a preview for the window menu.
+
+Tooltips of pinned apps that aren't running, the clock and the system tray stay
+Plasma's own.
+
 It works through Plasma's task manager, so it keeps your real taskbar order,
 including pinned apps.
 
@@ -84,7 +96,20 @@ including pinned apps.
    Meta+1 … Meta+9 from "Activate Task Manager Entry 1 … 9". Under **KWin**,
    check that "Taskbar Preview Cycle 1 … 9" have them.
 3. Right-click the taskbar → Configure Icons-only Task Manager → Behavior, and
-   set "Clicking grouped task" to **Cycles through tasks**.
+   set "Clicking grouped task" to **Cycles through tasks**. On the Appearance
+   page of the same window, turn off the window previews shown when hovering, so
+   Plasma doesn't draw its own hidden behind the strip.
+
+The volume controls need `python-gobject` and `pactl` (package `libpulse`), and
+a small helper that `./install.sh kwin` registers. A KWin script can't reach the
+sound server itself; without the helper you get everything except volume and
+unread counts.
+
+To keep the strip for the keyboard only, run this and log out and back in:
+
+```sh
+kwriteconfig6 --file kwinrc --group Script-taskbarpreviewcycle --key ShowOnHover false
+```
 
 After updating from an older version, log out and back in: until then KWin
 keeps running the old copy it has in memory.
