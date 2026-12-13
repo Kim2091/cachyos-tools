@@ -1,12 +1,12 @@
 # Maintainer: Kim2091 <https://github.com/Kim2091>
 pkgname=kwin-scripts-taskbar-preview-cycle
-pkgver=1.0.1
+pkgver=1.3.0
 pkgrel=1
-pkgdesc="KWin script: Meta+1..9 show previews of an app's windows and step through them, like Windows"
+pkgdesc="KWin script: window previews for Meta+1..9 and for hovering the taskbar, with media and volume controls"
 arch=('any')
 url="https://github.com/Kim2091/cachyos-tools"
 license=('GPL-2.0-or-later')
-depends=('kwin>=6')
+depends=('kwin>=6' 'plasma-workspace' 'python-gobject' 'libpulse')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz")
 sha256sums=('8efccd149efd60d4a0b52d0ece62007f3b842089187f5bbd26a0034e5a6d4754')
 
@@ -14,7 +14,13 @@ package() {
     cd "cachyos-tools-$pkgname-$pkgver/kwin"
     local dest="$pkgdir/usr/share/kwin/scripts/taskbarpreviewcycle"
     install -Dm644 taskbarpreviewcycle/metadata.json "$dest/metadata.json"
-    install -Dm644 taskbarpreviewcycle/contents/ui/main.qml "$dest/contents/ui/main.qml"
+    install -Dm644 -t "$dest/contents/ui" taskbarpreviewcycle/contents/ui/*.qml
+    install -Dm644 -t "$dest/contents/code" taskbarpreviewcycle/contents/code/taskbar-preview-helper.py
+    # Lets D-Bus start the helper (volume, unread counts, key release) when it's needed.
+    install -d "$pkgdir/usr/share/dbus-1/services"
+    printf '[D-BUS Service]\nName=io.github.Kim2091.TaskbarPreview\nExec=/usr/bin/python3 %s\n' \
+        "/usr/share/kwin/scripts/taskbarpreviewcycle/contents/code/taskbar-preview-helper.py" \
+        > "$pkgdir/usr/share/dbus-1/services/io.github.Kim2091.TaskbarPreview.service"
     install -Dm644 icons/kwin-taskbarpreviewcycle.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/kwin-taskbarpreviewcycle.svg"
     install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

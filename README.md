@@ -43,8 +43,9 @@ For KDE Plasma 6:
 
 - **Autoscroll:** middle-click scrolling in every app, like in Firefox or on
   Windows.
-- **Taskbar Preview Cycle:** Meta+1 … 9 show previews of an app's windows
-  above its taskbar icon and step through them, like on Windows.
+- **Taskbar Preview Cycle:** Meta+1 … 9, or hovering a taskbar icon, shows
+  previews of an app's windows. Switch, close and resize windows from there, and
+  control its music and volume.
 - **Windows 11 Style:** a Windows 11-style Alt+Tab switcher with live window
   previews.
 

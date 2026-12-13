@@ -143,9 +143,13 @@ Or download a single one from the
 it with:
 
 ```sh
-kpackagetool6 -t KWin/Script -i taskbarpreviewcycle-1.0.0.kwinscript
+kpackagetool6 -t KWin/Script -i taskbarpreviewcycle-1.3.0.kwinscript
 kpackagetool6 -t KWin/WindowSwitcher -i w11_style-1.0.0.tar.gz
 ```
+
+The single file for Taskbar Preview Cycle doesn't register its helper, so use
+`./install.sh kwin` if you want volume controls, unread counts, and the strip
+closing when you let go of Meta.
 
 ## License
 
