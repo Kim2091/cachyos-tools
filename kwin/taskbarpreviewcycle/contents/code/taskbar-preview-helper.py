@@ -1,14 +1,17 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Sound and badge helper for Taskbar Preview Cycle.
+"""Helper for Taskbar Preview Cycle: volume, unread counts, and key release.
 
-KWin scripts can't talk to the sound server, so this small D-Bus service does
-it for them. It starts when the script first asks for it. All arguments are
+KWin scripts can't talk to the sound server or notice that a key was released,
+so this small D-Bus service does it for them. It starts when the script first asks for it. All arguments are
 strings, because numbers change type on their way out of a KWin script.
 """
 import json
 import os
+import socket
+import struct
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 from gi.repository import Gio, GLib
 
@@ -28,9 +31,14 @@ XML = f"""<node><interface name="{NAME}">
     <arg name="ids" type="s" direction="in"/><arg name="percent" type="s" direction="in"/></method>
   <method name="SetMuted">
     <arg name="ids" type="s" direction="in"/><arg name="muted" type="s" direction="in"/></method>
+  <method name="WaitForRelease"><arg name="result" type="s" direction="out"/></method>
+  <method name="Quit"/>
 </interface></node>"""
 
 FULL = 65536          # PulseAudio's 100%
+loop = GLib.MainLoop()
+# One thread, so changes stay in order and a slow sound server never delays the rest.
+sound = ThreadPoolExecutor(1)
 badges = {}           # desktop file name -> {"count": n, "count-visible": bool}
 matched_by_pid = set()
 
@@ -122,15 +130,111 @@ def set_muted(ids, muted):
         pactl("set-sink-input-mute", str(int(i)), "1" if muted == "1" else "0")
 
 
-def on_call(_conn, _sender, _path, _iface, method, params, invocation):
+class ReleaseWait:
+    """Calls done("released") once Meta, Alt and Ctrl are all up.
+
+    Uses KWin's keystate protocol, which reports whether modifier keys are held
+    and nothing about other keys. Connects for one wait only. Gives up with
+    "held" before D-Bus would time out; the script then asks again.
+    """
+    WATCHED = {3, 4, 6}   # alt, control, meta
+    PRESSED = 3
+    DISPLAY, REGISTRY, LISTED, KEYSTATE, FETCHED = 1, 2, 3, 4, 5
+
+    def __init__(self, done):
+        self.done, self.buffer, self.held = done, b"", set()
+        self.fetched = self.bound = False
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM | socket.SOCK_CLOEXEC)
+        try:
+            self.sock.connect(os.path.join(os.environ["XDG_RUNTIME_DIR"],
+                                           os.environ.get("WAYLAND_DISPLAY") or "wayland-0"))
+            self.send(self.DISPLAY, 1, struct.pack("=I", self.REGISTRY))   # get_registry
+            self.send(self.DISPLAY, 0, struct.pack("=I", self.LISTED))     # sync
+        except OSError:
+            self.sock.close()
+            raise
+        self.watch = GLib.io_add_watch(self.sock.fileno(), GLib.PRIORITY_HIGH,
+                                       GLib.IO_IN | GLib.IO_HUP | GLib.IO_ERR, self.on_data)
+        self.timeout = GLib.timeout_add(20000, self.finish, "held")
+
+    def send(self, obj, opcode, payload=b""):
+        self.sock.sendall(struct.pack("=II", obj, (8 + len(payload)) << 16 | opcode) + payload)
+
+    def finish(self, result):
+        GLib.source_remove(self.watch)
+        GLib.source_remove(self.timeout)
+        self.sock.close()
+        self.done(result)
+        return GLib.SOURCE_REMOVE
+
+    def on_data(self, *_):
+        try:
+            data = self.sock.recv(65536)
+            self.buffer += data
+            while len(self.buffer) >= 8:
+                obj, word = struct.unpack_from("=II", self.buffer)
+                size = word >> 16
+                if size < 8 or len(self.buffer) < size:
+                    break
+                self.on_event(obj, word & 0xffff, self.buffer[8:size])
+                self.buffer = self.buffer[size:]
+        except (OSError, struct.error):
+            data = b""
+        if not data:
+            self.finish("unavailable")
+        elif self.fetched and not self.held:
+            self.finish("released")
+        return GLib.SOURCE_CONTINUE
+
+    def on_event(self, obj, opcode, data):
+        if obj == self.DISPLAY and opcode == 0:
+            raise OSError("Wayland error")
+        if obj == self.REGISTRY and opcode == 0:
+            name, length = struct.unpack_from("=II", data)
+            interface = data[8:8 + length]
+            if interface == b"org_kde_kwin_keystate\0":
+                version = min(5, struct.unpack("=I", data[-4:])[0])
+                padded = interface.ljust((length + 3) & ~3, b"\0")
+                self.send(self.REGISTRY, 0, struct.pack("=II", name, length) + padded
+                          + struct.pack("=II", version, self.KEYSTATE))    # bind
+                self.send(self.KEYSTATE, 0)                                # fetchStates
+                self.send(self.DISPLAY, 0, struct.pack("=I", self.FETCHED))
+                self.bound = True
+        elif obj == self.LISTED and not self.bound:
+            raise OSError("this KWin doesn't report modifier keys")
+        elif obj == self.KEYSTATE and opcode == 0:
+            key, state = struct.unpack("=II", data)
+            if key in self.WATCHED:
+                (self.held.add if state == self.PRESSED else self.held.discard)(key)
+        elif obj == self.FETCHED:
+            self.fetched = True
+
+
+def sound_call(method, args, invocation):
+    """Runs on the sound thread; the answer goes out from the main one."""
     try:
         if method == "Info":
-            invocation.return_value(GLib.Variant("(s)", (info(*params.unpack()),)))
-            return
-        (set_volume if method == "SetVolume" else set_muted)(*params.unpack())
+            result = GLib.Variant("(s)", (info(*args),))
+        else:
+            (set_volume if method == "SetVolume" else set_muted)(*args)
+            result = None
+        GLib.idle_add(lambda: invocation.return_value(result) and False)
+    except Exception as e:  # always answer, or the script would wait for nothing
+        message = str(e)
+        GLib.idle_add(lambda: invocation.return_dbus_error(NAME + ".Error", message) and False)
+
+
+def on_call(_conn, _sender, _path, _iface, method, params, invocation):
+    if method == "WaitForRelease":
+        try:
+            ReleaseWait(lambda result: invocation.return_value(GLib.Variant("(s)", (result,))))
+        except (KeyError, OSError) as e:
+            invocation.return_dbus_error(NAME + ".Error", str(e))
+    elif method == "Quit":   # used by the installer, so an update takes effect
         invocation.return_value(None)
-    except (OSError, ValueError, subprocess.SubprocessError) as e:
-        invocation.return_dbus_error(NAME + ".Error", str(e))
+        GLib.idle_add(loop.quit)
+    else:
+        sound.submit(sound_call, method, params.unpack(), invocation)
 
 
 def on_badge(_conn, _sender, _path, _iface, _signal, params):
@@ -141,7 +245,6 @@ def on_badge(_conn, _sender, _path, _iface, _signal, params):
 
 
 def main():
-    loop = GLib.MainLoop()
     node = Gio.DBusNodeInfo.new_for_xml(XML)
 
     def on_bus(conn, _name):

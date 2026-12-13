@@ -7,6 +7,8 @@
  to to that window, middle-click it to close the window, or use the minimize,
  maximize and close buttons in its corner.
 
+ The strip closes when Meta is released, unless the mouse was moved onto it.
+
  Resting the mouse on a taskbar icon shows the same strip, with media and volume
  controls when the app is playing something.
 
@@ -86,7 +88,8 @@ Item {
         id: hideTimer
         interval: root.byHover ? 400 : 1500
         onTriggered: {
-            if (root.pointerOnStrip() || (root.byHover && root.pointerOnOwnIcon())) restart();
+            if (root.pointerOnStrip() || (root.byHover && root.pointerOnOwnIcon())
+                    || (!root.byHover && root.keysHeld)) restart();
             else root.shown = false;
         }
     }
@@ -367,8 +370,48 @@ Item {
 
     // ---- Meta+N ----
 
+    // KWin doesn't tell scripts about released keys, so the helper answers this call
+    // once Meta is up. Without the helper, the strip closes by itself after a moment.
+    property bool keysHeld: false
+    property bool releasedEarly: false  // let go before the window switch came through
+    property point pointerStart         // where the mouse was when the keys were pressed
+    HelperCall {
+        id: releaseCall
+        method: "WaitForRelease"
+        onFinished: reply => {
+            if (reply[0] === "held") call();   // still down, ask again
+            else if (reply[0] === "released") root.keysReleased();
+            else root.keysHeld = false;
+        }
+        onFailed: root.keysHeld = false
+    }
+    // Tapping Meta+N again soon after letting go continues to the next window.
+    Timer { id: recentRelease; interval: 1500 }
+
+    function keysReleased() {
+        if (!keysHeld) return;
+        keysHeld = false;
+        recentRelease.restart();
+        releasedEarly = !shown;
+        if (byHover || !shown) return;
+        // Moved onto the strip to use it: then it stays until the mouse leaves.
+        const p = KWin.Workspace.cursorPos;
+        const moved = Math.abs(p.x - pointerStart.x) + Math.abs(p.y - pointerStart.y) > 10;
+        if (moved && pointerOnStrip()) hideTimer.restart();
+        else shown = false;
+    }
+
     function trigger(n) {
+        if (!keysHeld) {
+            keysHeld = true;
+            pointerStart = KWin.Workspace.cursorPos;
+            releaseCall.call();
+        }
         // Repeat press while the strip is up: cycle locally, no plasmashell round trip.
+        releasedEarly = false;
+        if (!shown && n === shownEntry && recentRelease.running
+                && group.indexOf(KWin.Workspace.activeWindow) !== -1)
+            showFor(KWin.Workspace.activeWindow);
         if (shown && n === shownEntry && group.length > 0) {
             const i = group.indexOf(current);
             current = group[(i + 1) % group.length];
@@ -467,6 +510,10 @@ Item {
         dialog.area = KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea,
                                                 screen || w.output,
                                                 KWin.Workspace.currentDesktop);
+        if (releasedEarly && !byHover) {
+            shown = false;
+            return;
+        }
         shown = true;
         updatePlayer();
         requestInfo();

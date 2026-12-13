@@ -67,6 +67,8 @@ A KWin script for Meta+1 … Meta+9 (the keys that open taskbar entry 1 … 9):
   shortcut.
 - If the app has several windows, a strip of their live previews appears above
   the taskbar icon. Each press of the same key moves to the next window.
+- The strip closes when you let go of Meta. If you moved the mouse onto it
+  first, it stays until the mouse leaves.
 - Click a preview to switch to that window, or middle-click it to close the
   window. Each preview also has minimize, maximize and close buttons in its top
   right corner. The strip stays up while the mouse is over it, so you can close
@@ -102,8 +104,10 @@ including pinned apps.
 
 The volume controls need `python-gobject` and `pactl` (package `libpulse`), and
 a small helper that `./install.sh kwin` registers. A KWin script can't reach the
-sound server itself; without the helper you get everything except volume and
-unread counts.
+sound server itself or notice that a key was released; without the helper you
+get no volume or unread counts, and the strip closes after 1.5 seconds instead
+of when you let go of Meta. For that, the helper asks KWin whether Meta, Alt or
+Ctrl are held, only while the strip is in use. It can't see any other keys.
 
 To keep the strip for the keyboard only, run this and log out and back in:
 

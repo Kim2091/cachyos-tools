@@ -33,6 +33,9 @@ for tool in "$@"; do
             printf '[D-BUS Service]\nName=io.github.Kim2091.TaskbarPreview\nExec=/usr/bin/python3 %s\n' \
                 "$data/kwin/scripts/taskbarpreviewcycle/contents/code/taskbar-preview-helper.py" \
                 > "$data/dbus-1/services/io.github.Kim2091.TaskbarPreview.service"
+            # Stop a running older helper; the new one starts when it's needed.
+            busctl --user --auto-start=no call io.github.Kim2091.TaskbarPreview /io/github/Kim2091/TaskbarPreview \
+                io.github.Kim2091.TaskbarPreview Quit >/dev/null 2>&1 || true
             install -Dm644 kwin/icons/kwin-taskbarpreviewcycle.svg kwin/icons/kwin-w11-style.svg \
                 -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/"
             echo "Installed the KWin plugins; see kwin/README.md to turn them on" ;;
