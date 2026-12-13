@@ -1502,6 +1502,9 @@ class ProcessView(Gtk.Box):
         for w in (self.sig_btn, self.kill_btn, self.end_btn):
             bottom.append(w)
         self.append(bottom)
+        self._waiting = None   # newest sample that isn't in the list yet
+        self._drawn = True     # the list has been drawn since its last update
+        self.cv.connect("map", lambda *_: GLib.idle_add(self._show_waiting))
         self._rebuild()
         self._sel_changed()
 
@@ -1926,6 +1929,32 @@ class ProcessView(Gtk.Box):
 
     # ------------------------------------------------------------ data
 
+    def offer(self, d):
+        """Show this sample, or keep it until the list is next drawn.
+
+        GTK only cleans up after list changes when it draws the list. Updating it while
+        it can't be drawn (minimized, covered by a game, on the Performance page) piles
+        up leftovers for every process that exits, and each update gets slower until,
+        after some hours, the window hangs.
+        """
+        self._waiting = d
+        self._show_waiting()
+
+    def _show_waiting(self):
+        if self._waiting is not None and self._drawn and self.cv.get_mapped():
+            d, self._waiting = self._waiting, None
+            self._drawn = False
+            self.cv.add_tick_callback(self._frame)
+            self.update(d)
+        return False
+
+    def _frame(self, *_):
+        """Runs as a frame is being drawn, so only while the list is on screen."""
+        self._drawn = True
+        if self._waiting is not None:
+            GLib.idle_add(self._show_waiting)   # back on screen: catch up right away
+        return GLib.SOURCE_REMOVE
+
     def update(self, d):
         procs = d["procs"]
         at_top = self.vadj.get_value() < 1
@@ -2086,7 +2115,7 @@ class Window(Adw.ApplicationWindow):
         with self._latest_lock:
             d, self._latest = self._latest, None
         if d is not None:
-            self.procs.update(d)
+            self.procs.offer(d)
             self.perf.update(d)
         return False
 
