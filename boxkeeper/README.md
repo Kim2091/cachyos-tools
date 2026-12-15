@@ -12,6 +12,10 @@ twice, keep two copies apart, or try something out and remove every trace of it.
 - Create a box and install programs into it, picking them from the apps already
   on your computer (with icons and search) or by package name.
 - Add the box's programs to your app menu.
+- Add an AppImage to a box: it's unpacked inside the box (so it needs no FUSE
+  and starts quickly), the libraries it needs are installed in the box, and it
+  gets an app-menu entry with its own name and icon. Removing it, or deleting
+  the box, removes it completely.
 - New boxes get your title-bar button layout, so apps that draw their own title
   bar (Firefox, LibreWolf, GNOME apps) show minimize and maximize, not just
   close.

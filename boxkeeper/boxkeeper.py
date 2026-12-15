@@ -776,6 +776,244 @@ def install_packages(job, box_name, pkgs, export):
         job.log("No new apps with a menu entry were installed.")
 
 
+# --------------------------------------------------------------------------- #
+# AppImages
+# --------------------------------------------------------------------------- #
+
+# What most AppImages expect a desktop system to have already. A new box is a
+# bare Arch install, so these are added once, the first time.
+APPIMAGE_LIBS = [
+    "gtk3", "nss", "alsa-lib", "libpulse", "libxss", "libxtst", "libxkbcommon-x11",
+    "libsecret", "libnotify", "mesa", "libglvnd", "vulkan-icd-loader", "fontconfig",
+    "ttf-dejavu", "xcb-util-wm", "xcb-util-image", "xcb-util-keysyms",
+    "xcb-util-renderutil", "xcb-util-cursor", "at-spi2-core", "desktop-file-utils",
+    "which", "file",
+]
+APPIMAGE_KEY = "X-Boxkeeper-AppImage"
+
+# Lists the libraries the AppImage's programs need but neither it nor the box has.
+MISSING_LIBS_SH = r"""
+d=$1
+libdirs=$(find "$d" -name '*.so*' -printf '%h\n' 2>/dev/null | sort -u | tr '\n' :)
+find "$d" -type f \( -perm -u+x -o -name '*.so*' \) 2>/dev/null | while read -r f; do
+  [ "$(head -c4 "$f" 2>/dev/null)" = "$(printf '\177ELF')" ] || continue
+  LD_LIBRARY_PATH="$libdirs" ldd "$f" 2>/dev/null | awk '/=> not found/ {print $1}'
+done | sort -u
+"""
+
+
+def appimage_store(box):
+    """Where a box's AppImages are unpacked. Inside its own home folder if it has
+    one, so they go away with it."""
+    if box.shares_home:
+        return os.path.join(GLib.get_user_data_dir(), "boxkeeper", "appimages", box.name)
+    return os.path.join(box.home, "AppImages")
+
+
+def appimage_launchers(box_name):
+    """[(launcher path, unpacked folder)] for AppImages added to this box."""
+    out = []
+    for a in exported_apps(box_name):
+        folder = a.info.get_string(APPIMAGE_KEY)
+        if folder:
+            out.append((a.path, folder))
+    return out
+
+
+def remove_tree(job, path):
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        # Files the box's root user made are owned by a sub-UID.
+        job.run(["podman", "unshare", "rm", "-rf", path])
+
+
+def slugify(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "app"
+
+
+def add_appimage(job, box, src, install_libs):
+    """Unpack an AppImage into the box and add it to the app menu.
+
+    Unpacking once means it needs no FUSE (which boxes usually can't use) and
+    starts as fast as an installed program.
+    """
+    name = box.name
+    store = appimage_store(box)
+    os.makedirs(store, exist_ok=True)
+    work = os.path.join(store, ".adding-" + slugify(os.path.basename(src)))
+    remove_tree(job, work)
+    os.makedirs(work)
+    try:
+        job.step("Copying the AppImage into the box")
+        image = os.path.join(work, "app.AppImage")
+        shutil.copyfile(src, image)
+        os.chmod(image, 0o755)
+
+        job.step("Starting the box")
+        job.run(in_box(name, ["true"]))
+        if install_libs:
+            job.step("Installing what most AppImages need (only the first time)")
+            job.run(in_box(name, ["sudo", "pacman", "-Syu", "--noconfirm", "--needed",
+                                  *APPIMAGE_LIBS]))
+
+        job.step("Unpacking the AppImage")
+        # Runs the AppImage's own unpacker inside the box, not on your computer.
+        rc = job.run(in_box(name, ["sh", "-c", 'cd "$1" && ./app.AppImage --appimage-extract '
+                                   '>/dev/null', "sh", work]), check=False)
+        root = os.path.join(work, "squashfs-root")
+        if rc != 0 or not os.path.exists(os.path.join(root, "AppRun")):
+            raise JobFailed("This AppImage couldn't be unpacked. Very old AppImages (type 1) "
+                            "aren't supported.")
+        os.remove(image)
+
+        # The app's name, icon and menu details from the .desktop file inside it.
+        entry = next((os.path.join(root, f) for f in sorted(os.listdir(root))
+                      if f.endswith(".desktop")), None)
+        kf = GLib.KeyFile()
+        title = os.path.basename(src).removesuffix(".AppImage").removesuffix(".appimage")
+        exec_code, keep = "", {}
+        if entry:
+            try:
+                kf.load_from_file(entry, GLib.KeyFileFlags.NONE)
+                title = kf.get_string("Desktop Entry", "Name")
+                old_exec = kf.get_string("Desktop Entry", "Exec")
+                exec_code = next((c for c in ("%U", "%u", "%F", "%f") if c in old_exec), "")
+            except GLib.Error:
+                pass
+            for key in ("Comment", "GenericName", "Categories", "MimeType", "StartupWMClass",
+                        "Keywords", "Terminal"):
+                try:
+                    keep[key] = kf.get_value("Desktop Entry", key)
+                except GLib.Error:
+                    pass
+        slug = slugify(title)
+        final = os.path.join(store, slug)
+        if os.path.exists(final):
+            job.step(f"Replacing the earlier copy of {title}")
+            remove_tree(job, final)
+        os.rename(work, final)
+        work = None
+        root = os.path.join(final, "squashfs-root")
+
+        icon = "application-x-executable"
+        for cand in [os.path.join(root, ".DirIcon")] + sorted(
+                os.path.join(root, f) for f in os.listdir(root)
+                if f.endswith((".png", ".svg"))):
+            if os.path.isfile(cand) and os.path.getsize(cand) > 0:
+                ext = ".svg" if open(cand, "rb").read(512).lstrip().startswith((b"<", b"<?xml")) \
+                    else ".png"
+                icon = os.path.join(final, "icon" + ext)
+                shutil.copyfile(cand, icon)
+                break
+
+        job.step("Checking for missing libraries")
+        missing = run_quiet(in_box(name, ["sh", "-c", MISSING_LIBS_SH, "sh", root])).split()
+        if missing:
+            job.log("Missing: " + " ".join(missing))
+            job.step("Finding packages for the missing libraries")
+            job.run(in_box(name, ["sudo", "pacman", "-Fy", "--noconfirm"]))
+            pkgs = set()
+            for lib in missing:
+                found = subprocess.run(in_box(name, ["pacman", "-Fq", lib]), text=True,
+                                       capture_output=True, stdin=subprocess.DEVNULL).stdout
+                # Prefer the 64-bit package over lib32-…
+                cands = [line.split("/")[-1] for line in found.split()]
+                cands = [c for c in cands if not c.startswith("lib32-")] or cands
+                if cands:
+                    pkgs.add(cands[0])
+            if pkgs:
+                job.step(f"Installing {', '.join(sorted(pkgs))}")
+                job.run(in_box(name, ["sudo", "pacman", "-S", "--noconfirm", "--needed",
+                                      *sorted(pkgs)]))
+            still = run_quiet(in_box(name, ["sh", "-c", MISSING_LIBS_SH, "sh", root])).split()
+            if still:
+                job.log("Still missing (often harmless, for optional features): "
+                        + " ".join(still))
+
+        job.step(f"Adding {title} to your app menu")
+        launcher = os.path.join(APPS_DIR, f"{name}-appimage-{slug}.desktop")
+        out = GLib.KeyFile()
+        g = "Desktop Entry"
+        out.set_string(g, "Type", "Application")
+        out.set_string(g, "Name", f"{title} (on {name})")
+        out.set_string(g, "Exec", shlex.join(["distrobox", "enter", "-n", name, "--",
+                                              os.path.join(root, "AppRun")])
+                       + (" " + exec_code if exec_code else ""))
+        out.set_string(g, "Icon", icon)
+        for key, value in keep.items():
+            out.set_value(g, key, value)
+        out.set_string(g, APPIMAGE_KEY, final)
+        os.makedirs(APPS_DIR, exist_ok=True)
+        out.save_to_file(launcher)
+        subprocess.run(["update-desktop-database", APPS_DIR], stdin=subprocess.DEVNULL,
+                       capture_output=True)
+        return title
+    finally:
+        if work:
+            remove_tree(job, work)
+
+
+class AppImageDialog:
+    def __init__(self, win, box):
+        self.win, self.box, self.file = win, box, None
+        page = Adw.PreferencesPage()
+        g = Adw.PreferencesGroup(
+            description="The AppImage is copied into the box and unpacked there, so it "
+                        "runs with the box's own settings (and its VPN, if it has one). "
+                        "Deleting the box removes it too. You can delete the file you "
+                        "picked afterwards.")
+        self.file_row = Adw.ActionRow(title="AppImage", subtitle="None chosen",
+                                      activatable=True)
+        choose = Gtk.Button(label="Choose…", valign=Gtk.Align.CENTER)
+        choose.connect("clicked", lambda *_: self.pick())
+        self.file_row.add_suffix(choose)
+        self.file_row.set_activatable_widget(choose)
+        g.add(self.file_row)
+        self.libs = Adw.SwitchRow(
+            title="Install the libraries most AppImages need",
+            subtitle="Needed once per box. Anything else the app is missing is found and "
+                     "installed as well.",
+            active=True)
+        g.add(self.libs)
+        page.add(g)
+        self.dlg = form_dialog(f"Add an AppImage to “{box.name}”", "Add", page, self.add)
+        self.dlg.action_button.set_sensitive(False)
+        self.dlg.present(win)
+        self.pick()
+
+    def pick(self):
+        flt = Gtk.FileFilter(name="AppImages")
+        flt.add_pattern("*.AppImage")
+        flt.add_pattern("*.appimage")
+        filters = Gio.ListStore(item_type=Gtk.FileFilter)
+        filters.append(flt)
+        fd = Gtk.FileDialog(title="Choose an AppImage", filters=filters, default_filter=flt)
+
+        def done(dialog, res):
+            try:
+                f = dialog.open_finish(res)
+            except GLib.Error:
+                return  # cancelled
+            if f and f.get_path():
+                self.file = f.get_path()
+                self.file_row.set_subtitle(GLib.markup_escape_text(tilde(self.file)))
+                self.dlg.action_button.set_sensitive(True)
+
+        fd.open(self.win, None, done)
+
+    def add(self):
+        if not self.file:
+            return
+        box, src, libs = self.box, self.file, self.libs.get_active()
+        self.dlg.close()
+        self.win.run_job(f"Adding an AppImage to “{box.name}”",
+                         lambda job: add_appimage(job, box, src, libs),
+                         select=box.name, done_msg="Added to your app menu")
+
+
 class InstallDialog:
     def __init__(self, win, box):
         self.win, self.box = win, box
@@ -1045,7 +1283,19 @@ def confirm_delete(win, box):
         name, home = box.name, box.home
         image = box.image_id if box.is_clone_image else None
 
+        appimages = appimage_launchers(name)
+        store = appimage_store(box) if box.shares_home else None
+
         def work(job):
+            if appimages or store:
+                job.step("Removing its AppImages")
+                for launcher, folder in appimages:
+                    if os.path.exists(launcher):
+                        os.remove(launcher)
+                    if not rm_home or box.shares_home:
+                        remove_tree(job, folder)
+                if store:
+                    remove_tree(job, store)
             job.step("Removing the box")
             job.run(["distrobox", "rm", "--force", name])
             if image:
@@ -1361,7 +1611,12 @@ class Window(Adw.ApplicationWindow):
         inst.connect("clicked", lambda *_: InstallDialog(self, box))
         choose = Gtk.Button(label="Choose apps…", tooltip_text="Pick which apps show in your menu")
         choose.connect("clicked", lambda *_: ChooseAppsDialog(self, box))
+        appimg = Gtk.Button(label="Add AppImage…",
+                            tooltip_text="Copy an AppImage into this box and add it to "
+                                         "your app menu")
+        appimg.connect("clicked", lambda *_: AppImageDialog(self, box))
         btns.append(choose)
+        btns.append(appimg)
         btns.append(inst)
         apps_g.set_header_suffix(btns)
         apps = exported_apps(box.name)
@@ -1375,8 +1630,10 @@ class Window(Adw.ApplicationWindow):
             else:
                 img.set_from_icon_name("application-x-executable")
             row.add_prefix(img)
+            is_appimage = bool(a.info.get_string(APPIMAGE_KEY))
             rm = Gtk.Button(icon_name="list-remove-symbolic", valign=Gtk.Align.CENTER,
-                            tooltip_text="Remove from app menu (keeps it installed)",
+                            tooltip_text="Remove this AppImage from the box" if is_appimage
+                            else "Remove from app menu (keeps it installed)",
                             css_classes=["flat"])
             rm.connect("clicked", self._unexport, box, a)
             run = Gtk.Button(label="Open", valign=Gtk.Align.CENTER)
@@ -1388,8 +1645,8 @@ class Window(Adw.ApplicationWindow):
         if not apps:
             apps_g.add(Adw.ActionRow(
                 title="No apps in your menu yet",
-                subtitle="Use Install… to add a program, or Choose apps… if it's already "
-                         "installed."))
+                subtitle="Use Install… or Add AppImage… to add a program, or Choose apps… "
+                         "if it's already installed."))
         page.add(apps_g)
         if box.has_vpn:
             page.add(VpnGroup(self, box))
@@ -1537,6 +1794,17 @@ class Window(Adw.ApplicationWindow):
 
     def _unexport(self, _btn, box, app):
         path = f"/usr/share/applications/{app.source}"
+        folder = app.info.get_string(APPIMAGE_KEY)
+        if folder:
+            def remove(job):
+                job.step(f"Removing {app_display_name(app, box.name)}")
+                if os.path.exists(app.path):
+                    os.remove(app.path)
+                remove_tree(job, folder)
+
+            self.run_job("Removing the AppImage", remove, select=box.name,
+                         done_msg=f"Removed {app_display_name(app, box.name)}")
+            return
 
         def work(job):
             job.step(f"Removing {app_display_name(app, box.name)} from your app menu")
