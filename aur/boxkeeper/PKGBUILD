@@ -1,6 +1,6 @@
 # Maintainer: Kim2091 <https://github.com/Kim2091>
 pkgname=boxkeeper
-pkgver=1.0.1
+pkgver=1.1.0
 pkgrel=1
 pkgdesc="Keep programs in separate, fully deletable Distrobox containers, with an optional per-box VPN (GTK 4 / libadwaita)"
 arch=('any')
