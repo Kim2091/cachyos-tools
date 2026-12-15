@@ -825,6 +825,20 @@ def slugify(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "app"
 
 
+def install_small(job, box_name, pkgs):
+    """Install a few packages without updating the rest of the box.
+
+    Tries the box's current package list first (no refresh, no upgrade). Only if
+    those versions are gone from the mirrors does it fall back to a full update,
+    since refreshing the list without upgrading can break an Arch system."""
+    try:
+        job.run(in_box(box_name, ["sudo", "pacman", "-S", "--noconfirm", "--needed", *pkgs]))
+    except JobFailed:
+        job.log("The box's package list is too old for these, so the box gets "
+                "updated first (this can be a large download).")
+        job.run(in_box(box_name, ["sudo", "pacman", "-Syu", "--noconfirm", "--needed", *pkgs]))
+
+
 def add_appimage(job, box, src):
     """Unpack an AppImage into the box and add it to the app menu.
 
@@ -913,10 +927,8 @@ def add_appimage(job, box, src):
                 if cands:
                     pkgs.add(cands[0])
             if pkgs:
-                job.run(in_box(name, ["sudo", "pacman", "-Sy", "--noconfirm"]))
                 job.step(f"Installing {', '.join(sorted(pkgs))}")
-                job.run(in_box(name, ["sudo", "pacman", "-S", "--noconfirm", "--needed",
-                                      *sorted(pkgs)]))
+                install_small(job, name, sorted(pkgs))
             still = run_quiet(in_box(name, ["sh", "-c", MISSING_LIBS_SH, "sh", root])).split()
             if still:
                 job.log("Still missing (often harmless, for optional features): "
@@ -932,8 +944,7 @@ def add_appimage(job, box, src):
             stdin=subprocess.DEVNULL, capture_output=True).returncode == 0
         if not has_fonts:
             job.step("Installing a font (the box has none yet)")
-            job.run(in_box(name, ["sudo", "pacman", "-Sy", "--noconfirm", "--needed",
-                                  "ttf-dejavu"]))
+            install_small(job, name, ["ttf-dejavu"])
 
         job.step(f"Adding {title} to your app menu")
         launcher = os.path.join(APPS_DIR, f"{name}-appimage-{slug}.desktop")

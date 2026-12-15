@@ -13,7 +13,7 @@ twice, keep two copies apart, or try something out and remove every trace of it.
   on your computer (with icons and search) or by package name.
 - Add the box's programs to your app menu.
 - Add an AppImage to a box: it's unpacked inside the box (so it needs no FUSE
-  and starts quickly), only the libraries it's missing are installed in the box, and it
+  and starts quickly), only the libraries it's missing are installed in the box (without updating the rest of the box, unless its package list is too old), and it
   gets an app-menu entry with its own name and icon. Removing it, or deleting
   the box, removes it completely.
 - New boxes get your title-bar button layout, so apps that draw their own title
