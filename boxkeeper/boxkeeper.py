@@ -780,15 +780,6 @@ def install_packages(job, box_name, pkgs, export):
 # AppImages
 # --------------------------------------------------------------------------- #
 
-# What most AppImages expect a desktop system to have already. A new box is a
-# bare Arch install, so these are added once, the first time.
-APPIMAGE_LIBS = [
-    "gtk3", "nss", "alsa-lib", "libpulse", "libxss", "libxtst", "libxkbcommon-x11",
-    "libsecret", "libnotify", "mesa", "libglvnd", "vulkan-icd-loader", "fontconfig",
-    "ttf-dejavu", "xcb-util-wm", "xcb-util-image", "xcb-util-keysyms",
-    "xcb-util-renderutil", "xcb-util-cursor", "at-spi2-core", "desktop-file-utils",
-    "which", "file",
-]
 APPIMAGE_KEY = "X-Boxkeeper-AppImage"
 
 # Lists the libraries the AppImage's programs need but neither it nor the box has.
@@ -834,11 +825,12 @@ def slugify(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "app"
 
 
-def add_appimage(job, box, src, install_libs):
+def add_appimage(job, box, src):
     """Unpack an AppImage into the box and add it to the app menu.
 
     Unpacking once means it needs no FUSE (which boxes usually can't use) and
-    starts as fast as an installed program.
+    starts as fast as an installed program. Only what the app is missing is
+    installed: its programs are checked for libraries neither it nor the box has.
     """
     name = box.name
     store = appimage_store(box)
@@ -854,10 +846,6 @@ def add_appimage(job, box, src, install_libs):
 
         job.step("Starting the box")
         job.run(in_box(name, ["true"]))
-        if install_libs:
-            job.step("Installing what most AppImages need (only the first time)")
-            job.run(in_box(name, ["sudo", "pacman", "-Syu", "--noconfirm", "--needed",
-                                  *APPIMAGE_LIBS]))
 
         job.step("Unpacking the AppImage")
         # Runs the AppImage's own unpacker inside the box, not on your computer.
@@ -925,6 +913,7 @@ def add_appimage(job, box, src, install_libs):
                 if cands:
                     pkgs.add(cands[0])
             if pkgs:
+                job.run(in_box(name, ["sudo", "pacman", "-Sy", "--noconfirm"]))
                 job.step(f"Installing {', '.join(sorted(pkgs))}")
                 job.run(in_box(name, ["sudo", "pacman", "-S", "--noconfirm", "--needed",
                                       *sorted(pkgs)]))
@@ -932,6 +921,19 @@ def add_appimage(job, box, src, install_libs):
             if still:
                 job.log("Still missing (often harmless, for optional features): "
                         + " ".join(still))
+        else:
+            job.log("Nothing missing.")
+
+        # Fonts are loaded as files, so the library check can't see them, and a new
+        # box has none: text would show as empty boxes.
+        has_fonts = subprocess.run(
+            in_box(name, ["sh", "-c", "find /usr/share/fonts -type f -name '*.[ot]t[fc]' "
+                                      "2>/dev/null | grep -q ."]),
+            stdin=subprocess.DEVNULL, capture_output=True).returncode == 0
+        if not has_fonts:
+            job.step("Installing a font (the box has none yet)")
+            job.run(in_box(name, ["sudo", "pacman", "-Sy", "--noconfirm", "--needed",
+                                  "ttf-dejavu"]))
 
         job.step(f"Adding {title} to your app menu")
         launcher = os.path.join(APPS_DIR, f"{name}-appimage-{slug}.desktop")
@@ -963,8 +965,9 @@ class AppImageDialog:
         g = Adw.PreferencesGroup(
             description="The AppImage is copied into the box and unpacked there, so it "
                         "runs with the box's own settings (and its VPN, if it has one). "
-                        "Deleting the box removes it too. You can delete the file you "
-                        "picked afterwards.")
+                        "Anything it needs that the box doesn't have is installed in the "
+                        "box. Deleting the box removes it too. You can delete the file "
+                        "you picked afterwards.")
         self.file_row = Adw.ActionRow(title="AppImage", subtitle="None chosen",
                                       activatable=True)
         choose = Gtk.Button(label="Choose…", valign=Gtk.Align.CENTER)
@@ -972,12 +975,6 @@ class AppImageDialog:
         self.file_row.add_suffix(choose)
         self.file_row.set_activatable_widget(choose)
         g.add(self.file_row)
-        self.libs = Adw.SwitchRow(
-            title="Install the libraries most AppImages need",
-            subtitle="Needed once per box. Anything else the app is missing is found and "
-                     "installed as well.",
-            active=True)
-        g.add(self.libs)
         page.add(g)
         self.dlg = form_dialog(f"Add an AppImage to “{box.name}”", "Add", page, self.add)
         self.dlg.action_button.set_sensitive(False)
@@ -1007,10 +1004,10 @@ class AppImageDialog:
     def add(self):
         if not self.file:
             return
-        box, src, libs = self.box, self.file, self.libs.get_active()
+        box, src = self.box, self.file
         self.dlg.close()
         self.win.run_job(f"Adding an AppImage to “{box.name}”",
-                         lambda job: add_appimage(job, box, src, libs),
+                         lambda job: add_appimage(job, box, src),
                          select=box.name, done_msg="Added to your app menu")
 
 
