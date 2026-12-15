@@ -8,7 +8,7 @@ url="https://github.com/Kim2091/cachyos-tools"
 license=('MIT')
 depends=('python' 'python-gobject' 'gtk4' 'libadwaita>=1:1.6' 'distrobox' 'podman')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-$pkgver.tar.gz")
-sha256sums=('f325e256a723efc9669ad092621fd975d31f1cc258cb0375983c87c93b094653')
+sha256sums=('33e0b5fb5c5e6e86c867b9a0d3b6789b578b6d113b1e0d890bbd9a31324b8ab6')
 
 package() {
     cd "cachyos-tools-$pkgname-$pkgver/boxkeeper"
