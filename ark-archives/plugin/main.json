@@ -1,0 +1,34 @@
+{
+    "KPlugin": {
+        "Description": "7z archives through 7-Zip, with zstd, and asking again after a wrong password",
+        "MimeTypes": [ "application/x-7z-compressed" ],
+        "Name": "7-Zip plugin (improved)",
+        "Version": "1.0.0"
+    },
+    "X-KDE-Kerfuffle-ReadOnlyExecutables": [ "7z" ],
+    "X-KDE-Kerfuffle-ReadWrite": true,
+    "X-KDE-Kerfuffle-ReadWriteExecutables": [ "7z" ],
+    "X-KDE-Priority": 190,
+    "application/x-7z-compressed": {
+        "CompressionLevelDefault": 5,
+        "CompressionLevelMax": 9,
+        "CompressionLevelMin": 0,
+        "CompressionMethodDefault": "LZMA2",
+        "CompressionMethods": {
+            "BROTLI": "BROTLI",
+            "BZip2": "BZip2",
+            "Copy": "Copy",
+            "Deflate": "Deflate",
+            "LZ4": "LZ4",
+            "LZMA": "LZMA",
+            "LZMA2": "LZMA2",
+            "PPMd": "PPMd",
+            "ZSTD": "ZSTD"
+        },
+        "EncryptionMethodDefault": "AES256",
+        "EncryptionMethods": [ "AES256" ],
+        "HeaderEncryption": true,
+        "SupportsMultiVolume": true,
+        "SupportsTesting": true
+    }
+}

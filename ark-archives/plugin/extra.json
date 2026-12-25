@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Description": "Opens rar archives, and zip archives the normal zip plugin cannot read, through 7-Zip",
+        "MimeTypes": [ "application/vnd.rar", "application/zip" ],
+        "Name": "7-Zip plugin (rar and unusual zip archives)",
+        "Version": "1.0.0"
+    },
+    "X-KDE-Kerfuffle-ReadOnlyExecutables": [ "7z" ],
+    "X-KDE-Kerfuffle-ReadWrite": false,
+    "X-KDE-Priority": 210,
+    "application/vnd.rar": { "HeaderEncryption": true, "SupportsTesting": true },
+    "application/zip": { "Encryption": true, "SupportsTesting": true }
+}

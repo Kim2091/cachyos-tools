@@ -49,6 +49,12 @@ For KDE Plasma 6:
 - **Windows 11 Style:** a Windows 11-style Alt+Tab switcher with live window
   previews.
 
+## [Ark Archives](ark-archives/)
+
+Plugins that make KDE's Ark, and Dolphin's Extract menu, handle archives
+better: they ask again after a wrong password, open more zip files, report
+failed unpacking instead of claiming success, and can create zstd `.7z` files.
+
 ## Requirements
 
 Task Monitor, GPU Launcher and Boxkeeper need Python 3.10+, PyGObject, GTK 4
@@ -60,7 +66,8 @@ sudo pacman -S --needed python-gobject gtk4 libadwaita
 
 Each tool's README lists anything else it needs (Task Monitor needs
 `python-psutil`; Boxkeeper needs `distrobox` and `podman`; Batch Name Edit
-needs Python 3.12+, `pyside6` and `python-regex`; Autoscroll needs build tools).
+needs Python 3.12+, `pyside6` and `python-regex`; Autoscroll and
+Ark Archives need build tools).
 
 ## Install
 
@@ -71,6 +78,7 @@ cd cachyos-tools
 ./install.sh taskmon boxkeeper    # or just some
 ./install.sh kwin                 # Taskbar Preview Cycle + Windows 11 Style
 ./install.sh autoscroll           # Autoscroll (asks for your password)
+./install.sh ark-archives         # Ark Archives
 ```
 
 Remove any of them with `./uninstall.sh` and the same names. Your settings,
@@ -90,5 +98,6 @@ also have a ready-to-install file attached.
 
 ## License
 
-[MIT](LICENSE), except the KWin plugins, which are
-[GPL-2.0-or-later](kwin/LICENSE) like KWin itself.
+[MIT](LICENSE), except the KWin plugins ([license](kwin/LICENSE)) and Ark
+Archives ([license](ark-archives/LICENSE)), which are GPL-2.0-or-later like
+KWin and Ark themselves.

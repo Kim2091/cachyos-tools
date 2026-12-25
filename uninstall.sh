@@ -35,8 +35,9 @@ for tool in "$@"; do
             rm -f "$data/icons/hicolor/scalable/apps/kwin-taskbarpreviewcycle.svg" \
                   "$data/icons/hicolor/scalable/apps/kwin-w11-style.svg" \
                   "$data/dbus-1/services/io.github.Kim2091.TaskbarPreview.service" ;;
+        ark-archives) ./ark-archives/build.sh uninstall ;;
         autoscroll) sudo ./kwin/autoscroll/uninstall.sh ;;
-        *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, batch-name-edit, kwin, autoscroll)" >&2
+        *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, batch-name-edit, kwin, autoscroll, ark-archives)" >&2
            exit 1 ;;
     esac
     echo "Removed $tool"

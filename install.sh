@@ -5,6 +5,7 @@
 #   ./install.sh taskmon boxkeeper   just these
 #   ./install.sh kwin                Taskbar Preview Cycle + Windows 11 Style
 #   ./install.sh autoscroll          the Autoscroll KWin plugin
+#   ./install.sh ark-archives        better archive handling for Ark and Dolphin
 # Remove them again with ./uninstall.sh and the same names.
 set -e
 cd "$(dirname "$0")"
@@ -39,8 +40,9 @@ for tool in "$@"; do
             install -Dm644 kwin/icons/kwin-taskbarpreviewcycle.svg kwin/icons/kwin-w11-style.svg \
                 -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/"
             echo "Installed the KWin plugins; see kwin/README.md to turn them on" ;;
+        ark-archives) ./ark-archives/build.sh install ;;
         autoscroll) sudo ./kwin/autoscroll/install.sh ;;
-        *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, batch-name-edit, kwin, autoscroll)" >&2
+        *) echo "unknown tool: $tool (choose from taskmon, gpu-launcher, boxkeeper, batch-name-edit, kwin, autoscroll, ark-archives)" >&2
            exit 1 ;;
     esac
 done

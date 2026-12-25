@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.20)
+project(arkprobe CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_AUTOMOC ON)
+find_package(ECM REQUIRED NO_MODULE)
+set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(KF6 REQUIRED COMPONENTS WidgetsAddons CoreAddons Config KIO FileMetaData)
+add_executable(arkprobe main.cpp)
+# Links the *installed* Ark library, so the results are those of the real Ark.
+target_include_directories(arkprobe PRIVATE ${ARK_SRC}/kerfuffle ${ARK_BUILD}/kerfuffle ${ARK_BUILD})
+target_link_libraries(arkprobe Qt6::Widgets KF6::WidgetsAddons KF6::CoreAddons KF6::ConfigCore KF6::ConfigGui KF6::KIOCore KF6::FileMetaData "${KERFUFFLE}")
